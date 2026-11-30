@@ -166,6 +166,8 @@ ros2 launch ocs2_arm_controller full_body.launch.py \
 | `isaac_prim_path` | 仅 `isaac_sim`：ArtRoot prim，写入 IsaacSimSystem `prim_path` |
 | `collider` / `skin` / `direction` | 常用模型 xacro |
 
+`resolve_robot_type`：**CLI `type` > 该机 `xacro/robot.xacro` 的 default**。profile eef 走 `resolve_control_sides`（受 `use_profile_eef` 约束）。`type` 与左右侧皆空时，仅 `load_robot_config` 做 EEF compose，并把结果放进 `RobotConfigMeta.resolved_type`；OCS2 context 从 meta 回填 `configs`，不再二次解析 type。
+
 ### 平台槽位：`chassis` / `arms` / `variant`
 
 由 `create_platform_launch_arguments()` 声明，供人形 / 移动底盘 xacro 使用（独立机械臂 launch 不挂这组）。`humanoid.launch.py`、`component.launch.py` 以及 OCS2 `full_body` / `split_body` / `demo` 已接入。

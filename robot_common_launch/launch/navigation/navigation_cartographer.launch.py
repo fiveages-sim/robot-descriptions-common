@@ -32,7 +32,6 @@ def generate_launch_description():
         default_value='cartographer.lua',
         description='Name of lua file for cartographer')
 
-    # 引用 cartographer 的 launch 文件（禁用其自带的rviz）
     cartographer_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('robot_common_launch'),
@@ -46,7 +45,6 @@ def generate_launch_description():
         }.items()
     )
 
-    # 引用 nav2_bringup 的 navigation launch 文件
     nav2_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('nav2_bringup'),
@@ -58,7 +56,6 @@ def generate_launch_description():
         }.items()
     )
 
-    # 引用 nav2_bringup 的 rviz launch 文件
     rviz_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('nav2_bringup'),

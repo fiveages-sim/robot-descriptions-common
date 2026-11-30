@@ -425,12 +425,7 @@ def resolve_side_eef_types(
     launch_configurations: Dict[str, str],
     profile: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str]:
-    """
-    Per-side end-effector type keys for URDF xacro and ros2_control compose.
-
-    Merge order: launch ``type`` / ``left_type`` / ``right_type`` first; profile
-    ``defaults.end_effectors`` only when ``use_profile_eef`` is true (default).
-    """
+    """Per-side EEF type keys for xacro and ros2_control compose."""
     left = _strip_eef_key(_cli_launch_value(launch_configurations, "left_type"))
     right = _strip_eef_key(_cli_launch_value(launch_configurations, "right_type"))
     launch_type = _strip_eef_key(_cli_launch_value(launch_configurations, "type"))
@@ -646,6 +641,20 @@ def resolve_robot_arms(
                 return profile_arms
     if robot_name:
         return get_robot_xacro_arg_default(robot_name, "arms")
+    return ""
+
+
+def resolve_robot_type(
+    launch_configurations: Dict[str, str],
+    profile: Optional[Dict[str, Any]] = None,
+    robot_name: str = "",
+) -> str:
+    """EEF type: launch ``type`` > robot xacro default."""
+    launch_type = _strip_eef_key(_cli_launch_value(launch_configurations, "type"))
+    if launch_type:
+        return launch_type
+    if robot_name:
+        return get_robot_xacro_arg_default(robot_name, "type")
     return ""
 
 

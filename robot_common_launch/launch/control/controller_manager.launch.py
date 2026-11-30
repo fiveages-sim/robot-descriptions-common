@@ -1,17 +1,4 @@
-"""
-通用的 Controller Manager launch 文件
-
-这个文件负责启动 controller manager 节点和 Gazebo 仿真环境。
-具体的控制器激活应该在调用此 launch 文件的应用中处理。
-
-使用方法:
-ros2 launch robot_common_launch controller_manager.launch.py robot:=cr5 type:=x5
-ros2 launch robot_common_launch controller_manager.launch.py robot:=cr5 hardware:=gz
-ros2 launch robot_common_launch controller_manager.launch.py robot:=cr5 hardware:=gz world:=warehouse
-
-# Gazebo GUI可以随时连接（在另一个终端运行）:
-gz sim -g
-"""
+"""Controller manager launch entry."""
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction

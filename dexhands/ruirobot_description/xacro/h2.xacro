@@ -267,12 +267,10 @@
       </collision>
     </link>
 
-    <joint name="${prefix}index_joint3" type="revolute">
+    <joint name="${prefix}index_joint3" type="fixed">
       <origin xyz="0.005278 -0.036598 0" rpy="1.5708 0.078534 1.5588" />
       <parent link="${prefix}index_link2" />
       <child link="${prefix}index_link3" />
-      <axis xyz="0.078453 -0.99692 0" />
-      <limit lower="0" upper="0" effort="0" velocity="0" />
     </joint>
 
     <!-- ============================================================ -->
@@ -372,12 +370,10 @@
       </collision>
     </link>
 
-    <joint name="${prefix}middle_joint3" type="revolute">
+    <joint name="${prefix}middle_joint3" type="fixed">
       <origin xyz="0.0062797 -0.03644 0" rpy="1.5708 0.026177 1.5862" />
       <parent link="${prefix}middle_link2" />
       <child link="${prefix}middle_link3" />
-      <axis xyz="0.026174 -0.99966 0" />
-      <limit lower="0" upper="0" effort="0" velocity="0" />
     </joint>
 
     <!-- ============================================================ -->
@@ -477,12 +473,10 @@
       </collision>
     </link>
 
-    <joint name="${prefix}ring_joint3" type="revolute">
+    <joint name="${prefix}ring_joint3" type="fixed">
       <origin xyz="0.005278 -0.036598 0" rpy="1.5708 -0.026178 1.5588" />
       <parent link="${prefix}ring_link2" />
       <child link="${prefix}ring_link3" />
-      <axis xyz="-0.026175 -0.99966 0" />
-      <limit lower="0" upper="0" effort="0" velocity="0" />
     </joint>
 
     <!-- ============================================================ -->
@@ -582,12 +576,10 @@
       </collision>
     </link>
 
-    <joint name="${prefix}pinky_joint3" type="revolute">
+    <joint name="${prefix}pinky_joint3" type="fixed">
       <origin xyz="0.0045491 -0.036696 0" rpy="1.5708 -0.0785 1.5389" />
       <parent link="${prefix}pinky_link2" />
       <child link="${prefix}pinky_link3" />
-      <axis xyz="-0.078419 -0.99692 0" />
-      <limit lower="0" upper="0" effort="0" velocity="0" />
     </joint>
 
     <!-- ============================================================ -->
@@ -620,7 +612,7 @@
     </link>
 
     <joint name="${prefix}joint61" type="fixed">
-      <origin xyz="0.019041 0.012695 0.033422" rpy="0 0.98318 0" />
+      <origin xyz="${direction * 0.019041} 0.012695 0.033422" rpy="0 0.98318 ${0 if direction == 1 else pi}" />
       <parent link="${prefix}hand_base" />
       <child link="${prefix}Empty_Link61" />
     </joint>

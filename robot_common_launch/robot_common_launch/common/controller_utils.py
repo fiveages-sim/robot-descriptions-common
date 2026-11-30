@@ -1,8 +1,4 @@
-"""
-Common controller utilities for launch files.
-
-This module provides utility functions for controller detection and management.
-"""
+"""Controller detection and spawner helpers."""
 
 import os
 import tempfile
@@ -64,15 +60,7 @@ def write_spawner_controller_param_file(
 
 
 def _extract_joints_from_urdf(robot_description):
-    """
-    从 URDF/XML 字符串中提取所有 joint 名称。
-    
-    Args:
-        robot_description (str): URDF/XML 格式的机器人描述字符串
-        
-    Returns:
-        set: 所有 joint 名称的集合
-    """
+    """Return joint names from a URDF/XML string."""
     if not robot_description:
         return set()
     
@@ -151,29 +139,7 @@ def detect_controllers(
     ros2_control_config=None,
     include_legacy_sections=False,
 ):
-    """
-    Detect controllers from ROS2 controller configuration.
-    
-    如果提供了 robot_description，会检查控制器配置中指定的 joint 是否真的存在于 xacro 中。
-    只有 joint 存在的控制器才会被返回。
-    
-    Args:
-        robot_name (str): Name of the robot
-        robot_type (str): Robot type/variant
-        patterns (list): List of patterns to match controller names
-        robot_description (str, optional): URDF/XML 格式的机器人描述字符串，用于验证 joint 是否存在
-        
-    Returns:
-        list: List of detected controllers (filtered by joint existence if robot_description is provided)
-        
-    Example:
-        >>> controllers = detect_controllers('cr5', 'x5', ['hand', 'gripper'])
-        >>> print(controllers)
-        [{'name': 'hand_controller', 'type': 'joint_trajectory_controller', ...}]
-        
-        >>> # 带 joint 验证
-        >>> controllers = detect_controllers('cr5', 'x5', ['hand'], robot_description=xml_string)
-    """
+    """Detect controllers matching name patterns."""
     # Import here to avoid circular imports
     from .robot_utils import load_robot_config
     
@@ -196,13 +162,10 @@ def detect_controllers(
         print(f"[WARN] No controllers will be detected for robot '{robot_name}'")
         return []
     
-    # 如果提供了 robot_description，提取所有 joint 名称
     available_joints = set()
     if robot_description:
         available_joints = _extract_joints_from_urdf(robot_description)
-        if available_joints:
-            print(f"[INFO] Found {len(available_joints)} joints in robot_description for validation")
-    
+
     controllers = []
     skipped_controllers = set()
 
@@ -228,9 +191,6 @@ def detect_controllers(
         else:
             controller_type = ""
 
-        if not (robot_description and available_joints):
-            print(f"[INFO] Detected controller: {controller_name} ({controller_type})")
-
         controllers.append(
             {
                 "name": controller_name,
@@ -252,8 +212,6 @@ def detect_controllers(
                 skipped_controllers,
             ):
                 continue
-            if not (robot_description and available_joints):
-                print(f"[INFO] Detected controller section: {section_name}")
             controllers.append(
                 {
                     "name": section_name,
@@ -262,7 +220,6 @@ def detect_controllers(
                 }
             )
 
-    print(f"[INFO] Total controllers detected: {len(controllers)}")
     return controllers
 
 
@@ -308,9 +265,7 @@ def create_controller_spawners(controllers, use_sim_time=False):
     
     for controller in controllers:
         controller_name = controller['name']
-        
-        print(f"[INFO] Creating spawner for controller: {controller_name}")
-        
+
         spawner = Node(
             package='controller_manager',
             executable='spawner',

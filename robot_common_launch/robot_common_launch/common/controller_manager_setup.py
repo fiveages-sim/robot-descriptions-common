@@ -76,14 +76,12 @@ def _build_ros2_control_node_parameters(
     node_parameters: List[Any] = []
     if meta.needs_merged_file and meta.merged_yaml_path:
         node_parameters.append(meta.merged_yaml_path)
-        print(f"[INFO] Using merged ros2_control config file: {meta.merged_yaml_path}")
     else:
         common_config_path = os.path.join(
             os.path.dirname(ros2_controllers_path or ""), "common.yaml"
         )
         if os.path.exists(common_config_path):
             node_parameters.append(common_config_path)
-            print(f"[INFO] Loading common ros2_control defaults from: {common_config_path}")
         if ros2_controllers_path:
             node_parameters.append(ros2_controllers_path)
 
@@ -95,16 +93,9 @@ def _build_ros2_control_node_parameters(
     if not is_type_specific_config and not asymmetric:
         if robot_type and robot_type.strip():
             node_parameters.append({"robot_type": robot_type})
-            print(f"[INFO] Using launch arg robot_type '{robot_type}' (fallback to default config)")
     elif not config_has_robot_type and not asymmetric:
         if robot_type and robot_type.strip():
             node_parameters.append({"robot_type": robot_type})
-            print(
-                f"[INFO] Using launch arg robot_type '{robot_type}' "
-                "(type-specific config has no robot_type)"
-            )
-    elif config_has_robot_type:
-        print(f"[INFO] Using robot_type from config file '{config_filename}'")
 
     return node_parameters
 
@@ -123,21 +114,28 @@ def create_controller_manager_nodes(
     launch_configurations: Optional[Dict[str, str]] = None,
     preloaded_config: Optional[Dict[str, Any]] = None,
     preloaded_meta: Optional[RobotConfigMeta] = None,
+    control_left: str = "",
+    control_right: str = "",
 ) -> List[Any]:
     """
     Create robot_state_publisher, optional Gazebo stack, ros2_control_node, and
     joint_state_broadcaster spawner.
 
     When preloaded_config/meta are provided (OCS2 parent launch), skip reloading
-    ros2_control config but still resolve profile for URDF xacro.
+    ros2_control config and skip re-resolving profile/sides/variant.
     """
     configs = launch_configurations or {}
     robot_profile_path = resolve_profile_path(configs)
-    profile = load_robot_profile(robot_profile_path) if robot_profile_path else {}
-    control_left, control_right = resolve_control_sides(configs, profile)
-    control_patch = resolve_control_patch(profile)
-    robot_variant = resolve_robot_variant(configs, profile, robot_name=robot_name)
-    asymmetric = is_compose_asymmetric(control_left, control_right)
+    if preloaded_config is not None:
+        asymmetric = is_compose_asymmetric(control_left, control_right)
+        control_patch: Dict[str, Any] = {}
+        robot_variant = str(configs.get("variant") or "").strip()
+    else:
+        profile = load_robot_profile(robot_profile_path) if robot_profile_path else {}
+        control_left, control_right = resolve_control_sides(configs, profile)
+        control_patch = resolve_control_patch(profile)
+        robot_variant = resolve_robot_variant(configs, profile, robot_name=robot_name)
+        asymmetric = is_compose_asymmetric(control_left, control_right)
 
     use_gazebo = hardware == "gz"
 
@@ -255,6 +253,7 @@ def create_controller_manager_nodes(
                     merged_yaml_path=override,
                     base_config_path=meta.base_config_path,
                     hardware_overlay_applied=meta.hardware_overlay_applied,
+                    resolved_type=meta.resolved_type,
                 )
         elif preloaded_config is not None:
             ros2_controllers_path = meta.base_config_path or meta.merged_yaml_path or None

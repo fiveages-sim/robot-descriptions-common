@@ -27,7 +27,6 @@ def generate_launch_description():
                                    'config', 'nav2', 'nav2_params.yaml'),
         description='Full path to the ROS2 parameters file to use for Nav2')
 
-    # 引用 slam_toolbox 的官方 launch 文件
     slam_toolbox_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('slam_toolbox'),
@@ -39,7 +38,6 @@ def generate_launch_description():
         }.items()
     )
 
-    # 引用 nav2_bringup 的 navigation launch 文件
     nav2_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('nav2_bringup'),
@@ -51,7 +49,6 @@ def generate_launch_description():
         }.items()
     )
 
-    # 引用 nav2_bringup 的 rviz launch 文件
     rviz_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('nav2_bringup'),

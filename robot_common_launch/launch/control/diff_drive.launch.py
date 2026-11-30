@@ -1,13 +1,4 @@
-"""
-通用的差分驱动控制器 launch 文件
-
-这个文件用于启动差分驱动控制器，适用于移动机器人。
-包含controller_manager、差分驱动控制器、rosbridge和twist_stamper。
-
-使用方法:
-ros2 launch robot_common_launch diff_drive.launch.py robot:=go1 type:=x5 hardware:=gz world:=warehouse
-ros2 launch robot_common_launch diff_drive.launch.py robot:=go1 type:=x5 hardware:=mock_components
-"""
+"""Diff-drive controller launch entry."""
 
 import os
 
@@ -27,7 +18,6 @@ def launch_setup(context, *args, **kwargs):
     world = context.launch_configurations.get('world', 'default')
     use_sim_time = hardware_uses_sim_time(hardware)
 
-    # 使用通用的 controller_manager launch 文件
     controller_manager_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('robot_common_launch'), 'launch', 'controller_manager.launch.py'),
@@ -41,7 +31,6 @@ def launch_setup(context, *args, **kwargs):
         ],
     )
 
-    # Diff drive controller spawner
     diff_drive_controller_spawner = Node(
         package='controller_manager',
         executable='spawner',
@@ -52,7 +41,6 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
 
-    # Rosbridge for web interface
     ros_bridge = Node(
         package='rosbridge_server',
         executable='rosbridge_websocket',
@@ -61,7 +49,6 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{'use_sim_time': use_sim_time}]
     )
 
-    # Rosapi for web interface
     rosapi = Node(
         package='rosapi',
         parameters=[
@@ -72,7 +59,6 @@ def launch_setup(context, *args, **kwargs):
         name='rosapi',
     )
 
-    # Twist stamper for coordinate frame transformation
     twist_stamper = Node(
         package='twist_stamper',
         executable='twist_stamper',
@@ -108,7 +94,6 @@ def launch_setup(context, *args, **kwargs):
 
 
 def generate_launch_description():
-    # Command-line arguments
     robot_name_arg = DeclareLaunchArgument(
         "robot",
         default_value="go1",

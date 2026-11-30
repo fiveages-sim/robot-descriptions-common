@@ -33,6 +33,14 @@
       </collision>
     </link>
 
+    <!-- 末端参考系：位于 hand_base 的 Z 轴上方 80 mm，姿态保持一致。 -->
+    <link name="${prefix}eef" />
+    <joint name="${prefix}eef_joint" type="fixed">
+      <origin xyz="0 0 0.08" rpy="0 0 0" />
+      <parent link="${prefix}hand_base" />
+      <child link="${prefix}eef" />
+    </joint>
+
     <!-- ============================================================ -->
     <!-- 拇指 / Thumb -->
     <!-- ============================================================ -->

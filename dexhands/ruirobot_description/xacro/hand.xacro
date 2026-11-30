@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="ruirobot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- 睿研 H2：两个方向均使用同一个模型宏。 -->
+  <xacro:arg name="direction" default="1"/>
+  <xacro:include filename="$(find ruirobot_description)/xacro/h2.xacro"/>
+  <!-- direction 已传入模型宏，具体镜像变换尚未实现。 -->
+  <xacro:if value="${int('$(arg direction)') == 1}">
+    <xacro:Ruirobot_H2 name="" direction="$(arg direction)"/>
+  </xacro:if>
+  <xacro:if value="${int('$(arg direction)') == -1}">
+    <xacro:Ruirobot_H2 name="" direction="$(arg direction)"/>
+  </xacro:if>
+</robot>

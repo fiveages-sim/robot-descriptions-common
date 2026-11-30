@@ -1,0 +1,628 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 睿研 H2 左手模型，原始数据来自 W0611LV。 -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="Ruirobot_H2" params="name direction:=1">
+    <xacro:property name="prefix" value="${name + '_' if name else ''}" />
+
+    <!-- ============================================================ -->
+    <!-- 手掌 / Hand base -->
+    <!-- ============================================================ -->
+    <link name="${prefix}hand_base">
+      <inertial>
+        <origin xyz="${direction * -0.00379742024371472} 0.0010621041340268 0.0564796997113992" rpy="0 0 0" />
+        <mass value="0.350227324206575" />
+        <inertia
+            ixx="0.000306845696342799" ixy="${direction * -1.82120485444237E-06}" ixz="${direction * 3.84603915059547E-06}"
+            iyy="0.000160330708511574" iyz="9.01925195071054E-06" izz="0.000161303296311565"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/base_link.glb" scale="${direction} 1 1" />
+        </geometry>
+        <material name="">
+          <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/base_link.glb" scale="${direction} 1 1" />
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- ============================================================ -->
+    <!-- 拇指 / Thumb -->
+    <!-- ============================================================ -->
+    <link name="${prefix}thumb_link1">
+      <inertial>
+        <origin xyz="5.4159331464021E-09 -0.0124705626555255 -0.00192848696292169" rpy="0 0 0" />
+        <mass value="0.01415436471913" />
+        <inertia
+            ixx="1.79953640941828E-06" ixy="-3.53534016944467E-12" ixz="-2.04057842141082E-12"
+            iyy="1.46305876097603E-06" iyz="1.52506484115872E-07" izz="1.38314869523793E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link11.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link11.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}thumb_joint1" type="revolute">
+      <origin xyz="${direction * 0.0088197} -0.0165 0.036436" rpy="0 ${direction * -0.11643} 0" />
+      <parent link="${prefix}hand_base" />
+      <child link="${prefix}thumb_link1" />
+      <axis xyz="0 0 ${direction}" />
+      <limit lower="0" upper="2.128" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}thumb_link2">
+      <inertial>
+        <origin xyz="0.0145747472221002 0.0106931149733644 -1.10905460620758E-07" rpy="0 0 0" />
+        <mass value="0.0251977185042273" />
+        <inertia
+            ixx="6.31882056930838E-06" ixy="-3.37295070747058E-06" ixz="5.87236707678994E-10"
+            iyy="3.81794143200406E-06" iyz="5.18604424035456E-10" izz="8.4559206513006E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link12.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link12.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}thumb_joint2" type="revolute">
+      <origin xyz="0 -0.026 0.0007" rpy="3.1416 1.5708 0" />
+      <parent link="${prefix}thumb_link1" />
+      <child link="${prefix}thumb_link2" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.745" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}thumb_link3">
+      <inertial>
+        <origin xyz="0.0163209659748592 0.0103565012071651 -1.33948266009543E-06" rpy="0 0 0" />
+        <mass value="0.00810931054962846" />
+        <inertia
+            ixx="1.25215692413312E-06" ixy="-6.6989438534118E-07" ixz="-2.68337986835912E-10"
+            iyy="8.62640641474459E-07" iyz="-4.0042330681022E-10" izz="1.65498103293863E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link13.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link13.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}thumb_joint3" type="revolute">
+      <origin xyz="0.033431 0.043734 0" rpy="0 0 0" />
+      <parent link="${prefix}thumb_link2" />
+      <child link="${prefix}thumb_link3" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.344" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}thumb_link4">
+      <inertial>
+        <origin xyz="-0.000798825107553164 0.0104006650989411 -0.00404873255538019" rpy="0 0 0" />
+        <mass value="0.00693736762418857" />
+        <inertia
+            ixx="9.54271485633829E-07" ixy="5.03631720429096E-08" ixz="-9.55790865670997E-09"
+            iyy="3.05807388967216E-07" iyz="1.23135994881619E-07" izz="9.73235252370725E-07"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link14.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.298039215686275 0.298039215686275 0.298039215686275 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link14.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}thumb_joint4" type="fixed">
+      <origin xyz="0.019583 0.029735 0" rpy="-1.5708 1.4941 0.8542" />
+      <parent link="${prefix}thumb_link3" />
+      <child link="${prefix}thumb_link4" />
+    </joint>
+
+    <!-- ============================================================ -->
+    <!-- 食指 / Index -->
+    <!-- ============================================================ -->
+    <link name="${prefix}index_link1">
+      <inertial>
+        <origin xyz="-0.00134099564145054 -0.0202459224656166 -1.73319200429123E-06" rpy="0 0 0" />
+        <mass value="0.00863882549353311" />
+        <inertia
+            ixx="1.78000869459254E-06" ixy="-9.89232673201301E-08" ixz="-8.83532396870544E-11"
+            iyy="4.14877070629252E-07" iyz="-1.83535994825536E-10" izz="1.64206368385556E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link21.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link21.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}index_joint1" type="revolute">
+      <origin xyz="${direction * -0.0016} -0.029818 0.10367" rpy="${-1.4923 if direction == 1 else -1.649292653589793} 0 ${0 if direction == 1 else pi}" />
+      <parent link="${prefix}hand_base" />
+      <child link="${prefix}index_link1" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.571" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}index_link2">
+      <inertial>
+        <origin xyz="-0.00217075969840765 -0.0180338079462758 -5.64023236018091E-06" rpy="0 0 0" />
+        <mass value="0.0063701253466984" />
+        <inertia
+            ixx="1.55177005242097E-06" ixy="-1.21060352915631E-08" ixz="1.77080718262255E-10"
+            iyy="2.09331387248325E-07" iyz="4.08900997162877E-10" izz="1.48678995123352E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link22.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link22.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}index_joint2" type="revolute">
+      <origin xyz="-0.001 -0.042 0" rpy="0 0 0" />
+      <parent link="${prefix}index_link1" />
+      <child link="${prefix}index_link2" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.954" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}index_link3">
+      <inertial>
+        <origin xyz="0.00448598951130519 0.000349671309035939 -0.00120708169233034" rpy="0 0 0" />
+        <mass value="0.010165427806276" />
+        <inertia
+            ixx="1.89420501437597E-07" ixy="-8.40869414649566E-08" ixz="1.11172122429147E-08"
+            iyy="1.25187790023891E-06" iyz="8.67791995680788E-10" izz="1.34765264551192E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link23.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link23.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}index_joint3" type="revolute">
+      <origin xyz="0.005278 -0.036598 0" rpy="1.5708 0.078534 1.5588" />
+      <parent link="${prefix}index_link2" />
+      <child link="${prefix}index_link3" />
+      <axis xyz="0.078453 -0.99692 0" />
+      <limit lower="0" upper="0" effort="0" velocity="0" />
+    </joint>
+
+    <!-- ============================================================ -->
+    <!-- 中指 / Middle -->
+    <!-- ============================================================ -->
+    <link name="${prefix}middle_link1">
+      <inertial>
+        <origin xyz="-0.00148218480916876 -0.0252165223672438 -1.13431185956581E-06" rpy="0 0 0" />
+        <mass value="0.0109116374685923" />
+        <inertia
+            ixx="3.03877867098521E-06" ixy="-1.30832448467667E-07" ixz="-4.1564008813012E-11"
+            iyy="5.29951659875493E-07" iyz="-2.20348560371416E-10" izz="2.87403660934557E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link31.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link31.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}middle_joint1" type="revolute">
+      <origin xyz="${direction * -0.0016} -0.009997 0.10466" rpy="${-1.5446 if direction == 1 else -pi + 1.5446} 0 ${0 if direction == 1 else pi}" />
+      <parent link="${prefix}hand_base" />
+      <child link="${prefix}middle_link1" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.571" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}middle_link2">
+      <inertial>
+        <origin xyz="-0.00167537001362687 -0.0180849532254515 -5.56812774055865E-06" rpy="0 0 0" />
+        <mass value="0.00636905495772091" />
+        <inertia
+            ixx="1.55120349149289E-06" ixy="2.46597028115131E-08" ixz="1.62986807485469E-10"
+            iyy="2.09648122529489E-07" iyz="4.22468434885068E-10" izz="1.4865716540575E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link32.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link32.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}middle_joint2" type="revolute">
+      <origin xyz="-0.001 -0.052 0" rpy="0 0 0" />
+      <parent link="${prefix}middle_link1" />
+      <child link="${prefix}middle_link2" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.921" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}middle_link3">
+      <inertial>
+        <origin xyz="0.00449808722247935 0.000114457211600054 -0.00120706683362379" rpy="0 0 0" />
+        <mass value="0.0101653805549926" />
+        <inertia
+            ixx="1.83540543523044E-07" ixy="-2.81032717871273E-08" ixz="1.11468343886502E-08"
+            iyy="1.25774691290368E-06" iyz="2.86575044047168E-10" izz="1.34764369294828E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link33.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link33.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}middle_joint3" type="revolute">
+      <origin xyz="0.0062797 -0.03644 0" rpy="1.5708 0.026177 1.5862" />
+      <parent link="${prefix}middle_link2" />
+      <child link="${prefix}middle_link3" />
+      <axis xyz="0.026174 -0.99966 0" />
+      <limit lower="0" upper="0" effort="0" velocity="0" />
+    </joint>
+
+    <!-- ============================================================ -->
+    <!-- 无名指 / Ring -->
+    <!-- ============================================================ -->
+    <link name="${prefix}ring_link1">
+      <inertial>
+        <origin xyz="-0.00134101068671036 -0.0202459328114184 -1.7167367148338E-06" rpy="0 0 0" />
+        <mass value="0.00863881059671461" />
+        <inertia
+            ixx="1.78000409658054E-06" ixy="-9.89252806089612E-08" ixz="-8.5794791688824E-11"
+            iyy="4.14876571081011E-07" iyz="-1.81909413080845E-10" izz="1.64206471318685E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link41.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link41.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}ring_joint1" type="revolute">
+      <origin xyz="${direction * -0.0016} 0.0099225 0.10372" rpy="${-1.597 if direction == 1 else -pi + 1.597} 0 ${0 if direction == 1 else pi}" />
+      <parent link="${prefix}hand_base" />
+      <child link="${prefix}ring_link1" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.571" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}ring_link2">
+      <inertial>
+        <origin xyz="-0.00217073193150566 -0.0180324470477193 -5.78667850575226E-06" rpy="0 0 0" />
+        <mass value="0.00636922469807429" />
+        <inertia
+            ixx="1.55157996887401E-06" ixy="-1.21552595101904E-08" ixz="1.73200060780491E-10"
+            iyy="2.09310290929408E-07" iyz="4.04041875493223E-10" izz="1.48660685271329E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link42.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link42.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}ring_joint2" type="revolute">
+      <origin xyz="-0.001 -0.042 0" rpy="0 0 0" />
+      <parent link="${prefix}ring_link1" />
+      <child link="${prefix}ring_link2" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.954" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}ring_link3">
+      <inertial>
+        <origin xyz="0.00449781809633154 -0.000120942878983458 -0.00120700868435031" rpy="0 0 0" />
+        <mass value="0.0101651037362421" />
+        <inertia
+            ixx="1.83538853146202E-07" ixy="2.8180663510144E-08" ixz="1.11449931369206E-08"
+            iyy="1.25769406087628E-06" iyz="-2.90542183658902E-10" izz="1.34758701841064E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link43.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link43.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}ring_joint3" type="revolute">
+      <origin xyz="0.005278 -0.036598 0" rpy="1.5708 -0.026178 1.5588" />
+      <parent link="${prefix}ring_link2" />
+      <child link="${prefix}ring_link3" />
+      <axis xyz="-0.026175 -0.99966 0" />
+      <limit lower="0" upper="0" effort="0" velocity="0" />
+    </joint>
+
+    <!-- ============================================================ -->
+    <!-- 小拇指 / Pinky -->
+    <!-- ============================================================ -->
+    <link name="${prefix}pinky_link1">
+      <inertial>
+        <origin xyz="-0.00129715974747094 -0.0176114295859868 -1.45902986306568E-06" rpy="0 0 0" />
+        <mass value="0.00746089936895569" />
+        <inertia
+            ixx="1.30409089270462E-06" ixy="-8.35568930584742E-08" ixz="-4.58342886340539E-11"
+            iyy="3.53855370884286E-07" iyz="-1.16004354074781E-10" izz="1.18312904484158E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link51.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link51.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}pinky_joint1" type="revolute">
+      <origin xyz="${direction * -0.0016} 0.029598 0.10087" rpy="${-1.6493 if direction == 1 else -pi + 1.6493} 0 ${0 if direction == 1 else pi}" />
+      <parent link="${prefix}hand_base" />
+      <child link="${prefix}pinky_link1" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.521" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}pinky_link2">
+      <inertial>
+        <origin xyz="-0.00252896913903442 -0.0179868968190879 -5.70635054557289E-06" rpy="0 0 0" />
+        <mass value="0.0063700807906565" />
+        <inertia
+            ixx="1.55073781271401E-06" ixy="-3.87914482456248E-08" ixz="1.87941822610359E-10"
+            iyy="2.10339339811963E-07" iyz="3.950739155865E-10" izz="1.48677114177208E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link52.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link52.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}pinky_joint2" type="revolute">
+      <origin xyz="-0.001 -0.037 0" rpy="0 0 0" />
+      <parent link="${prefix}pinky_link1" />
+      <child link="${prefix}pinky_link2" />
+      <axis xyz="0 0 1" />
+      <limit lower="0" upper="1.921" effort="0" velocity="0" />
+    </joint>
+
+    <link name="${prefix}pinky_link3">
+      <inertial>
+        <origin xyz="0.004485275272887 -0.0003559670478923 -0.00120700611041361" rpy="0 0 0" />
+        <mass value="0.0101650450061023" />
+        <inertia
+            ixx="1.89418790095515E-07" ixy="8.41215009584353E-08" ixz="1.1114194428565E-08"
+            iyy="1.25180966753011E-06" iyz="-8.71128991655123E-10" izz="1.34758238625289E-06"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link53.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link53.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}pinky_joint3" type="revolute">
+      <origin xyz="0.0045491 -0.036696 0" rpy="1.5708 -0.0785 1.5389" />
+      <parent link="${prefix}pinky_link2" />
+      <child link="${prefix}pinky_link3" />
+      <axis xyz="-0.078419 -0.99692 0" />
+      <limit lower="0" upper="0" effort="0" velocity="0" />
+    </joint>
+
+    <!-- ============================================================ -->
+    <!-- 额外固定部件 / 用途待确认 -->
+    <!-- ============================================================ -->
+    <link name="${prefix}Empty_Link61">
+      <inertial>
+        <origin xyz="0.000182768149113777 4.09681106722532E-05 -0.00480825146539043" rpy="0 0 0" />
+        <mass value="0.00115675093703035" />
+        <inertia
+            ixx="4.14034037439594E-08" ixy="-1.04505750452047E-10" ixz="1.18772814404935E-08"
+            iyy="3.85661774519657E-08" iyz="-7.72813837176466E-11" izz="5.64710911578105E-08"
+        />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link61.glb" />
+        </geometry>
+        <material name="">
+          <color rgba="1 1 1 1" />
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link61.glb" />
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}joint61" type="fixed">
+      <origin xyz="0.019041 0.012695 0.033422" rpy="0 0.98318 0" />
+      <parent link="${prefix}hand_base" />
+      <child link="${prefix}Empty_Link61" />
+    </joint>
+  </xacro:macro>
+</robot>

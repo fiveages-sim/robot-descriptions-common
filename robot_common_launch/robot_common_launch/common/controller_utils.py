@@ -106,7 +106,7 @@ def _controller_passes_joint_check(
             )
             skipped_controllers.add(name)
             return False
-        print(f"[INFO] Detected controller: {name} with joint '{joint_name}' (verified)")
+        print(f"[INFO] Detected controller: {name}")
         return True
 
     if joint_names:
@@ -118,7 +118,7 @@ def _controller_passes_joint_check(
             )
             skipped_controllers.add(name)
             return False
-        print(f"[INFO] Detected controller: {name} with {len(joint_names)} joints (verified)")
+        print(f"[INFO] Detected controller: {name}")
         return True
 
     print(

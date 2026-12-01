@@ -9,6 +9,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import yaml
 from ament_index_python.packages import get_package_share_directory
 
+from .launch_arg_utils import _is_arm_topology_type
+
 _REGISTRY_CACHE: Optional[Dict[str, Dict[str, str]]] = None
 _REGISTRY_DEFAULTS_KEY = "_defaults"
 _BUILTIN_GRIPPER_DEFAULT = {
@@ -500,6 +502,7 @@ def resolve_compose_type_key(
     """
     Returns (effective_type_for_yaml, control_left, control_right).
     When asymmetric, effective_type is empty and compose uses left/right.
+    Topology keys select YAML without supplying default end effectors.
     """
     left = control_left.strip()
     right = control_right.strip()
@@ -507,6 +510,9 @@ def resolve_compose_type_key(
 
     if is_compose_asymmetric(left, right):
         return "", left, right
+
+    if _is_arm_topology_type(lt):
+        return lt, left, right
 
     if lt:
         return lt, left or lt, right or lt

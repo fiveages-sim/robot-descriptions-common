@@ -271,7 +271,7 @@ def load_robot_config(
         use_compose = asymmetric or (
             not yaml_only
             and not type_yaml_found
-            and bool(effective_type and effective_type.strip())
+            and bool(left or right)
         )
         if use_compose:
             _strip_eef_controllers_from_config(config)

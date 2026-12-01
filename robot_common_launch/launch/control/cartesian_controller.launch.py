@@ -158,17 +158,8 @@ def launch_setup(context, *args, **kwargs):
         if not os.path.exists(rviz_config):
             rviz_config = ""
         
-        hand_controller_names = []
-        if enable_gripper and hand_controllers:
-            hand_controller_names = [c['name'] for c in hand_controllers]
-        
         rviz_parameters = [{'use_sim_time': use_sim_time}]
-        
-        if hand_controller_names:
-            rviz_parameters.append({'hand_controllers': hand_controller_names})
 
-        print(f"rviz_parameters: {rviz_parameters}")
-        
         rviz_node = Node(
             package="rviz2",
             executable="rviz2",

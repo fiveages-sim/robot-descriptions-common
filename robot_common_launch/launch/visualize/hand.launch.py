@@ -3,7 +3,6 @@ from robot_common_launch import create_visualization_launch_description
 
 
 def generate_launch_description():
-    # 添加额外的 direction 参数
     additional_args = [
         DeclareLaunchArgument(
             'direction',

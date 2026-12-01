@@ -454,7 +454,6 @@ def compose_control_config(
                 fragment, side, eef_type, robot_name, category
             )
         if not fragment and robot_name:
-            # Fallback to robot package symmetric yaml extraction
             from .robot_utils import load_robot_config
 
             cfg, _, _meta = load_robot_config(

@@ -1,13 +1,4 @@
-"""
-通用的硬件测试可视化 launch 文件
-
-这个文件用于测试 ros2_control 硬件是否能正常读取数据。
-适用于任何机器人，提供基本的可视化功能。
-
-使用方法:
-ros2 launch robot_common_launch visualize.launch.py robot:=cr5 type:=x5 hardware:=mock_components
-ros2 launch robot_common_launch visualize.launch.py robot:=arx5 type:=x5 hardware:=gz world:=warehouse
-"""
+"""Hardware bringup visualization launch entry."""
 
 import os
 
@@ -27,7 +18,6 @@ def launch_setup(context, *args, **kwargs):
     world = context.launch_configurations.get('world', 'empty')
     use_sim_time = hardware_uses_sim_time(hardware)
 
-    # 使用通用的 controller_manager launch 文件
     controller_manager_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource([
             os.path.join(get_package_share_directory('robot_common_launch'), 'launch','controller_manager.launch.py')
@@ -41,7 +31,6 @@ def launch_setup(context, *args, **kwargs):
         ],
     )
 
-    # RViz for visualization
     rviz_base = os.path.join(
         get_package_share_directory("robot_common_launch"), "config", "rviz"
     )
@@ -64,7 +53,6 @@ def launch_setup(context, *args, **kwargs):
 
 
 def generate_launch_description():
-    # Command-line arguments
     robot_name_arg = DeclareLaunchArgument(
         "robot",
         default_value="cr5",

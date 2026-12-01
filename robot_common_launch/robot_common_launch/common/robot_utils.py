@@ -1,8 +1,4 @@
-"""
-Common robot utilities for launch files.
-
-This module provides utility functions for robot path management and configuration loading.
-"""
+"""Robot path and ros2_control config helpers."""
 
 import hashlib
 import json
@@ -23,20 +19,17 @@ from .control_compose import (
 from .launch_arg_utils import (
     build_xacro_mappings,
     resolve_profile_path,
-    resolve_robot_arms,
-    robot_xacro_declares_arg,
+    resolve_robot_type,
 )
 
-# 全局缓存字典，避免重复读取配置文件
 _config_cache = {}
 
-# 全局缓存字典，避免重复生成 robot_description
 _robot_description_cache = {}
 
 
 @dataclass(frozen=True)
 class RobotConfigMeta:
-    """Metadata from load_robot_config; single source for merged-file decisions."""
+    """Metadata returned alongside load_robot_config."""
 
     compose_applied: bool
     type_yaml_found: bool
@@ -46,6 +39,7 @@ class RobotConfigMeta:
     merged_yaml_path: str
     base_config_path: str = ""
     hardware_overlay_applied: bool = False
+    resolved_type: str = ""
 
 
 EMPTY_ROBOT_CONFIG_META = RobotConfigMeta(
@@ -57,6 +51,7 @@ EMPTY_ROBOT_CONFIG_META = RobotConfigMeta(
     merged_yaml_path="",
     base_config_path="",
     hardware_overlay_applied=False,
+    resolved_type="",
 )
 
 
@@ -70,6 +65,7 @@ def _build_robot_config_meta(
     config: dict,
     config_path: str,
     yaml_only: bool,
+    resolved_type: str = "",
 ) -> RobotConfigMeta:
     if yaml_only:
         return EMPTY_ROBOT_CONFIG_META
@@ -91,26 +87,19 @@ def _build_robot_config_meta(
         merged_yaml_path=merged_path,
         base_config_path=config_path or "",
         hardware_overlay_applied=hardware_overlay_applied,
+        resolved_type=str(resolved_type or "").strip(),
     )
 
 
 def clear_config_cache():
-    """
-    清除配置缓存
-    
-    在开发或测试时，如果配置文件被修改，可以调用此函数清除缓存
-    """
+    """Clear the ros2_control config cache."""
     global _config_cache
     _config_cache.clear()
     print("[INFO] Config cache cleared")
 
 
 def clear_robot_description_cache():
-    """
-    清除 robot_description 缓存
-    
-    在开发或测试时，如果 xacro 文件被修改，可以调用此函数清除缓存
-    """
+    """Clear the robot_description cache."""
     global _robot_description_cache
     _robot_description_cache.clear()
     print("[INFO] Robot description cache cleared")
@@ -138,40 +127,6 @@ def get_robot_package_path(robot_name):
     except Exception as e:
         print(f"[ERROR] Failed to get package path for '{robot_pkg}': {e}")
         return None
-
-
-def _generate_progressive_type_candidates(robot_type):
-    """
-    生成渐进匹配的type候选列表。
-    
-    例如，对于'ccs_left_rg75'，会生成：
-    ['ccs_left_rg75', 'ccs_left', 'ccs']
-    
-    Args:
-        robot_type (str): 完整的robot type字符串
-        
-    Returns:
-        list: 渐进缩短的type候选列表
-    """
-    if not robot_type or not robot_type.strip():
-        return []
-    
-    candidates = []
-    current_type = robot_type.strip()
-    
-    # 添加完整名称
-    candidates.append(current_type)
-    
-    # 逐步缩短：每次去掉最后一个下划线分隔的部分
-    while '_' in current_type:
-        # 找到最后一个下划线的位置
-        last_underscore_idx = current_type.rfind('_')
-        # 截取到最后一个下划线之前的部分
-        current_type = current_type[:last_underscore_idx]
-        if current_type:  # 确保不为空
-            candidates.append(current_type)
-    
-    return candidates
 
 
 def _deep_merge_dicts(base, override):
@@ -232,16 +187,21 @@ def load_robot_config(
     hardware="",
     yaml_only=False,
 ):
-    """
-    Load ros2_control config with optional per-side compose and profile patch merge.
-
-    Merge order: common.yaml + type yaml + variant yaml + compose
-    + hardware yaml + control.patch
-
-    When yaml_only is True, skip symmetric registry/template compose fallback (used by
-    control_compose enrichment to avoid recursion).
-    """
+    """Load ros2_control YAML with compose / overlays / patch."""
     effective_type, left, right = resolve_compose_type_key(robot_type, control_left, control_right)
+    if (
+        not yaml_only
+        and not effective_type
+        and not left
+        and not right
+    ):
+        default_type = resolve_robot_type({}, None, robot_name)
+        if default_type:
+            effective_type, left, right = resolve_compose_type_key(default_type, "", "")
+            print(
+                f"[INFO] Using robot xacro default type '{default_type}' "
+                f"for control compose"
+            )
     asymmetric = is_compose_asymmetric(left, right)
     patch = control_patch if isinstance(control_patch, dict) else {}
     variant_key = str(robot_variant or "").strip()
@@ -275,39 +235,24 @@ def load_robot_config(
         type_yaml_found = False
 
         if effective_type and effective_type.strip() and not asymmetric:
-            type_candidates = _generate_progressive_type_candidates(effective_type)
-            for candidate_type in type_candidates:
-                candidate_file = f"{candidate_type}.yaml"
-                candidate_path = os.path.join(config_dir, candidate_file)
-                if os.path.exists(candidate_path):
-                    config_path = candidate_path
-                    config_file = candidate_file
-                    type_yaml_found = True
-                    print(f"[INFO] Using {config_type} config file (progressive match): {config_file}")
-                    break
-            if config_path is None:
+            type_file = f"{effective_type.strip()}.yaml"
+            type_path = os.path.join(config_dir, type_file)
+            if os.path.isfile(type_path):
+                config_path = type_path
+                config_file = type_file
+                type_yaml_found = True
+            else:
                 config_file = default_config_file
                 config_path = os.path.join(config_dir, config_file)
-                print(f"[INFO] Progressive type matching failed, using default: {config_file}")
         else:
             config_file = default_config_file
             config_path = os.path.join(config_dir, config_file)
-            if asymmetric:
-                print(f"[INFO] Asymmetric EEF compose: {left} + {right}, base config: {config_file}")
 
         common_config_path = os.path.join(config_dir, "common.yaml")
         common_config = {}
         if config_type == "ros2_control" and os.path.exists(common_config_path):
             with open(common_config_path, "r") as file:
                 common_config = yaml.safe_load(file) or {}
-
-        if common_config:
-            print(
-                f"[INFO] Loaded {config_type} config: {config_path} "
-                f"(+ {common_config_path})"
-            )
-        else:
-            print(f"[INFO] Loaded {config_type} config: {config_path}")
 
         with open(config_path, "r") as file:
             config = yaml.safe_load(file) or {}
@@ -322,10 +267,6 @@ def load_robot_config(
                     variant_config = yaml.safe_load(file) or {}
                 config = _deep_merge_dicts(config, variant_config)
                 variant_overlay_applied = True
-                print(
-                    f"[INFO] Merged {config_type} variant overlay: "
-                    f"{os.path.basename(variant_config_path)}"
-                )
 
         use_compose = asymmetric or (
             not yaml_only
@@ -356,15 +297,10 @@ def load_robot_config(
                     hardware_config = yaml.safe_load(file) or {}
                 config = _deep_merge_dicts(config, hardware_config)
                 hardware_overlay_applied = True
-                print(
-                    f"[INFO] Merged {config_type} hardware overlay: "
-                    f"{os.path.basename(hardware_config_path)}"
-                )
 
         patch_applied = bool(patch)
         if patch_applied:
             config = _deep_merge_dicts(config, patch)
-            print("[INFO] Merged control.patch from robot profile")
 
         meta = _build_robot_config_meta(
             compose_applied=compose_applied,
@@ -375,6 +311,7 @@ def load_robot_config(
             config=config,
             config_path=config_path or "",
             yaml_only=yaml_only,
+            resolved_type=effective_type,
         )
 
         result = (config, config_path, meta)
@@ -429,11 +366,7 @@ def get_info_file_name(
     control_right="",
     control_patch=None,
 ):
-    """
-    Get info_file_name from merged ROS2 controller configuration, fallback to 'task'.
-
-    Uses the same merge order as load_robot_config (compose + control.patch).
-    """
+    """Return info_file_name from merged ros2_control config, or 'task'."""
     config, _, _meta = load_robot_config(
         robot_name,
         config_type,
@@ -446,24 +379,9 @@ def get_info_file_name(
 
 
 def get_gz_bridge_config_path(robot_name):
-    """
-    Get Gazebo bridge configuration file path for a robot.
-    
-    首先尝试加载机器人特定的配置，如果不存在则返回默认配置。
-    
-    Args:
-        robot_name (str): Name of the robot (e.g., 'cr5', 'agibot_g1', etc.)
-        
-    Returns:
-        str: Path to gz_bridge.yaml file (robot-specific or default)
-        
-    Example:
-        >>> bridge_config = get_gz_bridge_config_path('agibot_g1')
-        >>> print(f"Using bridge config: {bridge_config}")
-    """
+    """Resolve Gazebo bridge YAML path for a robot."""
     robot_pkg_path = get_robot_package_path(robot_name)
     
-    # 首先尝试机器人特定的配置
     if robot_pkg_path is not None:
         gz_bridge_config_path = os.path.join(robot_pkg_path, "config", "gazebo", "gz_bridge.yaml")
         
@@ -471,7 +389,6 @@ def get_gz_bridge_config_path(robot_name):
             print(f"[INFO] Using robot-specific Gazebo bridge config: {gz_bridge_config_path}")
             return gz_bridge_config_path
     
-    # 如果没有找到机器人特定的配置，使用默认配置
     try:
         robot_common_launch_path = get_package_share_directory('robot_common_launch')
         default_gz_bridge_config_path = os.path.join(robot_common_launch_path, "config", "gazebo", "gz_bridge.yaml")
@@ -614,20 +531,11 @@ def _planning_xacro_supports_side_eef(robot_name: str) -> bool:
     return supported
 
 
-# Public alias for control_compose single/dual-arm topology detection.
 planning_xacro_supports_side_eef = _planning_xacro_supports_side_eef
 
 
 def _resolve_planning_scope(planning_robot_name, launch_configurations, planning_scope=""):
-    """Resolve planning URDF scope from explicit args only.
-
-    Prefer the ``planning_scope`` parameter (from launch helpers) or the
-    ``planning_scope`` launch configuration. Robot names are not special-cased —
-    split/demo/full_body launches already pass ``arms`` or ``full``.
-    Unspecified scope defaults to ``full``.
-
-    ``planning_robot_name`` is kept for call-site compatibility only.
-    """
+    """Resolve ``arms`` / ``full`` planning scope; default ``full``."""
     configs = launch_configurations or {}
     scope = (planning_scope or configs.get("planning_scope", "")).strip().lower()
     if scope in (PLANNING_SCOPE_ARMS, PLANNING_SCOPE_FULL):
@@ -636,7 +544,6 @@ def _resolve_planning_scope(planning_robot_name, launch_configurations, planning
 
 
 def _resolve_planning_robot_name(planning_robot_name, planning_scope):
-    """Use ocs2_arm_controller.robot_name from config; do not override per scope."""
     return planning_robot_name
 
 
@@ -659,8 +566,7 @@ def _planning_xacro_mappings(
 
     if planning_scope == PLANNING_SCOPE_ARMS:
         mappings.pop("chassis", None)
-        # Same-package dual-arm tree rooted at arm_base (arx_lift split, cobot_magic_v1 demo).
-        # Do not override an explicit topology from launch / profile.
+        # Default dual topology for arms-only scope; keep explicit launch/profile value.
         mappings.setdefault("topology", "dual")
         if _planning_xacro_supports_side_eef(planning_robot_name):
             left_type = mappings.get("left_type", "").strip()
@@ -668,15 +574,13 @@ def _planning_xacro_mappings(
             if left_type and right_type:
                 mappings.pop("type", None)
             elif not mappings.get("type", "").strip():
-                # Let xacro/robot.xacro default apply (m6_ccs: dual, galbot_one: hitbot, …).
                 mappings.pop("type", None)
         else:
             # xacro has no left_type/right_type: keep symmetric launch ``type``.
             mappings.pop("left_type", None)
             mappings.pop("right_type", None)
             if not mappings.get("type", "").strip():
-                # Do not inject a synthetic type; let xacro/robot.xacro default apply
-                # (e.g. galaxea_a1 default a1, cr5 default empty).
+                # Do not inject a synthetic type when xacro already declares a default.
                 mappings.pop("type", None)
 
     return mappings
@@ -832,31 +736,7 @@ def get_planning_robot_description(
 
 
 def get_gz_image_bridge_topics(robot_name):
-    """
-    Get Gazebo image bridge topic list for a robot.
-    
-    仅查找机器人特定的配置，如果不存在则返回None（不启动image bridge）。
-    Image bridge是可选的，只有需要相机图像传输的机器人才需要配置。
-    
-    配置文件格式应该是一个YAML文件，包含一个话题列表：
-    ---
-    topics:
-      - /camera/image
-      - /camera/depth_image
-    
-    Args:
-        robot_name (str): Name of the robot (e.g., 'cr5', 'agibot_g1', etc.)
-        
-    Returns:
-        list or None: List of image topics if config exists, otherwise None
-        
-    Example:
-        >>> topics = get_gz_image_bridge_topics('agibot_g1')
-        >>> if topics:
-        ...     print(f"Image topics: {topics}")
-        ... else:
-        ...     print("No image bridge needed for this robot")
-    """
+    """Return optional Gazebo image-bridge topic list for a robot."""
     robot_pkg_path = get_robot_package_path(robot_name)
     
     if robot_pkg_path is None:
@@ -885,22 +765,7 @@ def get_gz_image_bridge_topics(robot_name):
 
 
 def parse_task_info(task_file_path):
-    """
-    解析 task.info 文件，提取 dual_arm_mode 和 control_base_frame 信息。
-    
-    Args:
-        task_file_path (str): task.info 文件路径
-        
-    Returns:
-        tuple: (dual_arm_mode, control_base_frame, marker_fixed_frame)
-            - dual_arm_mode (bool): 是否为双臂模式
-            - control_base_frame (str): 控制基坐标系ID
-            - marker_fixed_frame (str or None): marker固定坐标系，None表示由target_manager.yaml决定
-
-    Example:
-        >>> dual_arm, frame, marker_frame = parse_task_info('/path/to/task.info')
-        >>> print(f"Dual arm: {dual_arm}, Frame: {frame}, Marker frame: {marker_frame}")
-    """
+    """Parse dual_arm_mode / frames from an OCS2 task.info."""
     dual_arm_mode = False
     control_base_frame = "world"
     marker_fixed_frame = None
@@ -913,40 +778,23 @@ def parse_task_info(task_file_path):
         with open(task_file_path, 'r') as file:
             content = file.read()
 
-        # 检查是否有 dualArmMode 配置
         dual_arm_match = re.search(r'dualArmMode\s+true', content)
         if dual_arm_match:
             dual_arm_mode = True
-            print(f"[INFO] Detected dual arm mode from task file")
 
-        # 检查是否有 eeFrame1（双臂机器人的第二个末端执行器）
         ee_frame1_match = re.search(r'eeFrame1\s+"([^"]+)"', content)
         if ee_frame1_match:
             dual_arm_mode = True
-            print(f"[INFO] Detected dual arm mode from eeFrame1: {ee_frame1_match.group(1)}")
 
-        # 提取 baseFrame
         base_frame_match = re.search(r'baseFrame\s+"([^"]+)"', content)
         if base_frame_match:
             control_base_frame = base_frame_match.group(1)
-            print(f"[INFO] Detected base frame: {control_base_frame}")
 
-        # Mobile-base OCS2 EE/targets live in world (WBC ref_ctx.base_frame="world").
-        # ATM continuous publish transforms marker_fixed_frame -> control_base_frame into
-        # unframed Pose; if control_base_frame stays base_footprint while markers are in
-        # world (full_body WBC), continuous tracking gets a chassis-pose offset vs
-        # single-shot PoseStamped (which uses left_current_target frame_id=world).
-        # Types: 1=WheelBased, 4=OmniWheelBased (Taku/WCE3/Inex). Not only type 1.
+        # Types: 1=WheelBased, 4=OmniWheelBased — EE/targets in world.
         model_type_match = re.search(r'manipulatorModelType\s+(\d+)', content)
         if model_type_match and int(model_type_match.group(1)) in (1, 4):
             control_base_frame = "world"
             marker_fixed_frame = "world"
-            print(
-                f"[INFO] Mobile base modelType={model_type_match.group(1)}: "
-                f"overriding control_base_frame and marker_fixed_frame to 'world'"
-            )
-
-        print(f"[INFO] Parsed task file - dual_arm_mode: {dual_arm_mode}, control_base_frame: {control_base_frame}, marker_fixed_frame: {marker_fixed_frame}")
 
     except Exception as e:
         print(f"[ERROR] Failed to parse task file {task_file_path}: {e}")
@@ -960,41 +808,13 @@ def prepare_arms_target_manager_parameters(
     marker_fixed_frame=None,
     hand_controllers=None,
 ):
-    """
-    准备 ArmsTargetManager 节点的参数。
-    
-    这个函数处理所有参数准备逻辑，包括：
-    - 解析 task.info 文件
-    - 查找配置文件路径
-    - 构建参数字典
-    
-    Args:
-        task_file_path (str): task.info 文件路径
-        config_file_path (str, optional): 显式指定的配置文件路径
-        marker_fixed_frame (str, optional): marker 固定坐标系。如果为 None，则使用配置文件中的值或节点默认值 'base_link'
-        hand_controllers (list, optional): 手部/夹爪控制器名称列表
-        
-    Note:
-        Head 6D marker is gated by enable_wbc_head_tracking_marker (YAML / full_body launch).
-        
-    Returns:
-        list: 节点参数列表，可以直接传递给 Node 的 parameters 参数
-        
-    Example:
-        >>> params = prepare_arms_target_manager_parameters(
-        ...     task_file_path='/path/to/task.info',
-        ...     hand_controllers=['left_hand_controller', 'right_hand_controller']
-        ... )
-        >>> node = Node(package='arms_target_manager', executable='arms_target_manager_node', parameters=params)
-    """
+    """Build ArmsTargetManager node parameters."""
     if not task_file_path:
         print(f"[ERROR] No task_file provided")
         return []
     
-    # 解析 task.info 文件
     dual_arm_mode, control_base_frame, auto_marker_fixed_frame = parse_task_info(task_file_path)
 
-    # 确定配置文件路径（优先级：显式指定的config_file > task_file同目录 > 默认配置）
     config_path = None
     default_config = None
     try:
@@ -1003,54 +823,39 @@ def prepare_arms_target_manager_parameters(
     except Exception as e:
         print(f"[WARN] Failed to get default config file: {e}")
     
-    # 如果显式指定了配置文件路径，优先使用
     if config_file_path:
         if os.path.exists(config_file_path):
             config_path = config_file_path
-            print(f"[INFO] Using explicitly specified config file: {config_path}")
         else:
             print(f"[WARN] Specified config file not found: {config_file_path}, falling back to default search")
-    
-    # 如果还没有找到，检查 task_file 同目录下是否有 target_manager.yaml
+
     if not config_path:
         task_file_dir = os.path.dirname(task_file_path)
         task_dir_config = os.path.join(task_file_dir, 'target_manager.yaml')
         if os.path.exists(task_dir_config):
             config_path = task_dir_config
-            print(f"[INFO] Using config file from task file directory: {config_path}")
-    
-    # 如果还没有找到，使用默认配置文件
+
     if not config_path:
         if default_config and os.path.exists(default_config):
             config_path = default_config
-            print(f"[INFO] Using default config file: {config_path}")
         else:
             print(f"[WARN] Default config file not found: {default_config}, using default parameters")
-    
-    # 构建参数列表。注意顺序（ROS 2 后加载的覆盖先加载的）：
-    #   1) arms_target_manager 包内 config/default.yaml 作为【基底】，提供所有可调项的默认值；
-    #   2) task_file 旁的 target_manager.yaml（或显式指定的 config）仅覆盖该机型需要改的项；
-    #   3) 最后是 launch 侧强制覆盖的参数（dual_arm_mode / control_base_frame 等）。
-    # 这样机型 yaml 只写差异、不必重复抄一遍默认值，而包内 default.yaml 的修改对所有机型生效。
+
     parameters = []
     if default_config and os.path.exists(default_config) and config_path != default_config:
         parameters.append(default_config)
-        print(f"[INFO] Using arms_target_manager default config as base: {default_config}")
     if config_path:
         parameters.append(config_path)
     
-    # 必须覆盖的参数（从 task_file 解析或必需参数）
     override_params = {
         'dual_arm_mode': dual_arm_mode,
         'control_base_frame': control_base_frame
     }
     
-    # marker_fixed_frame 优先级：函数参数 > task.info自动检测 > target_manager.yaml
     effective_marker_fixed_frame = marker_fixed_frame if marker_fixed_frame is not None else auto_marker_fixed_frame
     if effective_marker_fixed_frame is not None:
         override_params['marker_fixed_frame'] = effective_marker_fixed_frame
     
-    # 添加 hand_controllers 参数（如果提供）
     if hand_controllers:
         override_params['hand_controllers'] = hand_controllers
 

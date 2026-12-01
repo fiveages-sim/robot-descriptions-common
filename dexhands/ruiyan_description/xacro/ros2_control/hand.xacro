@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot name="ruiyan_h2" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="direction" default="1"/>
+
+  <!-- 单手运行的固定参考系；整机集成时由机械臂装配关系替代。 -->
+  <link name="world"/>
+  <joint name="world_fixed" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="world"/>
+    <child link="hand_base"/>
+  </joint>
+
+  <!-- 机械模型：沿用普通入口的左右手选择。 -->
+  <xacro:include filename="$(find ruiyan_description)/xacro/hand.xacro"/>
+
+  <!-- Mock 硬件：用于验证控制接口，不连接实物。 -->
+  <ros2_control name="ruiyan_h2_system" type="system">
+    <hardware>
+      <plugin>mock_components/GenericSystem</plugin>
+    </hardware>
+
+    <xacro:include filename="$(find ruiyan_description)/xacro/ros2_control/h2.xacro"/>
+    <xacro:ruiyan_h2_interfaces name=""/>
+  </ros2_control>
+</robot>

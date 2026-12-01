@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>ruirobot_description</name>
+  <name>ruiyan_description</name>
   <version>0.0.0</version>
-  <description>Ruirobot dexterous hand models from W0611LV and W0611RV vendor exports; commercial model unconfirmed.</description>
+  <description>Ruiyan dexterous hand models from W0611LV and W0611RV vendor exports; commercial model unconfirmed.</description>
   <maintainer email="zacharyx359@gmail.com">Xie Zinan</maintainer>
   <license>TODO</license>
   <buildtool_depend>ament_cmake</buildtool_depend>

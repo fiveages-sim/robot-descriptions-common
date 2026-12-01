@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 睿研 H2 左手模型，原始数据来自 W0611LV。 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="Ruirobot_H2" params="name direction:=1">
+  <xacro:macro name="Ruiyan_H2" params="name direction:=1">
     <xacro:property name="prefix" value="${name + '_' if name else ''}" />
 
     <!-- ============================================================ -->
@@ -19,7 +19,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/base_link.glb" scale="${direction} 1 1" />
+          <mesh filename="package://ruiyan_description/meshes/H2/base_link.glb" scale="${direction} 1 1" />
         </geometry>
         <material name="">
           <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -28,7 +28,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/base_link.glb" scale="${direction} 1 1" />
+          <mesh filename="package://ruiyan_description/meshes/H2/base_link.glb" scale="${direction} 1 1" />
         </geometry>
       </collision>
     </link>
@@ -56,7 +56,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link11.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link11.glb" />
         </geometry>
         <material name="">
           <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -65,7 +65,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link11.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link11.glb" />
         </geometry>
       </collision>
     </link>
@@ -90,7 +90,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link12.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link12.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -99,7 +99,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link12.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link12.glb" />
         </geometry>
       </collision>
     </link>
@@ -124,7 +124,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link13.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link13.glb" />
         </geometry>
         <material name="">
           <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -133,7 +133,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link13.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link13.glb" />
         </geometry>
       </collision>
     </link>
@@ -158,7 +158,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link14.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link14.glb" />
         </geometry>
         <material name="">
           <color rgba="0.298039215686275 0.298039215686275 0.298039215686275 1" />
@@ -167,7 +167,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link14.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link14.glb" />
         </geometry>
       </collision>
     </link>
@@ -193,7 +193,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link21.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link21.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -202,7 +202,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link21.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link21.glb" />
         </geometry>
       </collision>
     </link>
@@ -227,7 +227,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link22.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
         <material name="">
           <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -236,7 +236,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link22.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
       </collision>
     </link>
@@ -261,7 +261,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link23.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -270,7 +270,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link23.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
       </collision>
     </link>
@@ -296,7 +296,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link31.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link31.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -305,7 +305,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link31.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link31.glb" />
         </geometry>
       </collision>
     </link>
@@ -330,7 +330,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link32.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link32.glb" />
         </geometry>
         <material name="">
           <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -339,7 +339,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link32.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link32.glb" />
         </geometry>
       </collision>
     </link>
@@ -364,7 +364,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link33.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link33.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -373,7 +373,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link33.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link33.glb" />
         </geometry>
       </collision>
     </link>
@@ -399,7 +399,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link41.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link41.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -408,7 +408,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link41.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link41.glb" />
         </geometry>
       </collision>
     </link>
@@ -433,7 +433,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link42.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link42.glb" />
         </geometry>
         <material name="">
           <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -442,7 +442,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link42.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link42.glb" />
         </geometry>
       </collision>
     </link>
@@ -467,7 +467,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link43.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link43.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -476,7 +476,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link43.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link43.glb" />
         </geometry>
       </collision>
     </link>
@@ -502,7 +502,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link51.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link51.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -511,7 +511,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link51.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link51.glb" />
         </geometry>
       </collision>
     </link>
@@ -536,7 +536,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link52.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link52.glb" />
         </geometry>
         <material name="">
           <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
@@ -545,7 +545,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link52.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link52.glb" />
         </geometry>
       </collision>
     </link>
@@ -570,7 +570,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link53.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link53.glb" />
         </geometry>
         <material name="">
           <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
@@ -579,7 +579,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link53.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link53.glb" />
         </geometry>
       </collision>
     </link>
@@ -605,7 +605,7 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link61.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link61.glb" />
         </geometry>
         <material name="">
           <color rgba="1 1 1 1" />
@@ -614,7 +614,7 @@
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruirobot_description/meshes/H2/Empty_Link61.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link61.glb" />
         </geometry>
       </collision>
     </link>

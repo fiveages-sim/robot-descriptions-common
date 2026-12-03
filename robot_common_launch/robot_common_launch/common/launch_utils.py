@@ -12,7 +12,6 @@ from .launch_arg_utils import get_xacro_arg_default
 
 
 def get_default_type_from_xacro(xacro_file):
-    """Read default xacro ``type`` arg, if declared."""
     try:
         value = get_xacro_arg_default(xacro_file, "type")
         return value or None
@@ -22,7 +21,6 @@ def get_default_type_from_xacro(xacro_file):
 
 
 def process_xacro(robot_name, xacro_filename="robot.xacro", **kwargs):
-    """Process a robot xacro into URDF XML."""
     package_description = robot_name + "_description"
     pkg_path = get_package_share_directory(package_description)
     xacro_file = os.path.join(pkg_path, 'xacro', xacro_filename)
@@ -43,7 +41,6 @@ def process_xacro(robot_name, xacro_filename="robot.xacro", **kwargs):
 
 
 def create_visualization_nodes(robot_description, rviz_config_file):
-    """Create robot_state_publisher and RViz nodes."""
     return [
         # rviz2 executable hosts multiple rclcpp nodes; avoid name= remaps to one name.
         Node(
@@ -75,13 +72,11 @@ def create_visualization_nodes(robot_description, rviz_config_file):
 
 
 def is_rmw_zenoh():
-    """True when ``RMW_IMPLEMENTATION`` is ``rmw_zenoh_cpp``."""
     rmw_implementation = os.environ.get('RMW_IMPLEMENTATION', '')
     return rmw_implementation == 'rmw_zenoh_cpp'
 
 
 def is_zenoh_router_running():
-    """True when a zenoh router process is already running."""
     try:
         result = subprocess.run(
             ['pgrep', '-f', 'rmw_zenohd'],
@@ -106,7 +101,6 @@ def is_zenoh_router_running():
 
 
 def create_rmw_zenohd_node():
-    """Start rmw_zenohd unless a router is already up."""
     if not is_rmw_zenoh():
         return None
     
@@ -123,7 +117,6 @@ def create_rmw_zenohd_node():
 
 
 def create_common_launch_arguments():
-    """Declare common visualization launch arguments."""
     from .launch_arg_utils import (
         create_eef_side_launch_arguments,
         create_ft_launch_arguments,
@@ -164,7 +157,6 @@ def create_common_launch_arguments():
 
 
 def build_visualization_xacro_mappings(robot_name: str, launch_configurations: dict) -> dict:
-    """Xacro mappings for RViz-only launches; merges robot_profile platform keys when set."""
     from .launch_arg_utils import (
         XACRO_PREFIX,
         _PLATFORM_XACRO_KEYS,
@@ -224,7 +216,6 @@ def create_visualization_launch_description(
     rviz_config_name='urdf.rviz',
     additional_args=None
 ):
-    """Build a standard visualization LaunchDescription."""
     def launch_setup(context, *args, **kwargs):
         robot_value = context.launch_configurations[robot_param_name]
         mappings = build_visualization_xacro_mappings(
@@ -285,7 +276,6 @@ def create_visualization_launch_description(
 
 
 def parse_launch_mode(context):
-    """Return rviz_only / use_rviz from launch context."""
     launch_mode = context.launch_configurations.get('launch_mode', 'full').lower()
     rviz_only = launch_mode == 'rviz_only'
     use_rviz = launch_mode in ['full', 'rviz_only']
@@ -294,7 +284,6 @@ def parse_launch_mode(context):
 
 
 def create_launch_mode_arguments():
-    """Declare ``launch_mode`` argument."""
     return [
         DeclareLaunchArgument(
             'launch_mode',

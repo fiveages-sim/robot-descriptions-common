@@ -12,18 +12,11 @@ from launch_ros.actions import Node
 def wrap_spawner_controller_params(
     controller_name: str, ros_parameters: Dict[str, Any]
 ) -> Dict[str, Dict[str, Dict[str, Any]]]:
-    """
-    Wrap parameters for ``controller_manager spawner``.
-
-    ROS 2 Jazzy spawner only forwards ``--params-file`` entries that contain
-    ``<controller_name>: {ros__parameters: ...}``. Flat dicts are ignored by the
-    controller plugin (e.g. ``planning_urdf_path`` never reaches ocs2_arm_controller).
-    """
+    # Jazzy spawner only forwards <controller_name>: {ros__parameters: ...}.
     return {controller_name: {"ros__parameters": dict(ros_parameters)}}
 
 
 def prepare_ros2_controllers_override_path(meta) -> str:
-    """Return pre-written merged ros2_control YAML path from load_robot_config meta."""
     from .robot_utils import EMPTY_ROBOT_CONFIG_META, RobotConfigMeta
 
     if not isinstance(meta, RobotConfigMeta):
@@ -39,12 +32,6 @@ def write_spawner_controller_param_file(
     *,
     quiet: bool = False,
 ) -> str:
-    """
-    Write a YAML file for ``spawner -p`` / ``--param-file`` (ROS 2 Jazzy).
-
-    Prefer this over ``Node(parameters=[...])``: launch-generated param files are
-    often flat under ``/**`` and are ignored by controller_manager spawner.
-    """
     fd, path = tempfile.mkstemp(
         prefix=f"{controller_name}_spawner_",
         suffix=".yaml",
@@ -60,7 +47,6 @@ def write_spawner_controller_param_file(
 
 
 def _extract_joints_from_urdf(robot_description):
-    """Return joint names from a URDF/XML string."""
     if not robot_description:
         return set()
     
@@ -88,7 +74,6 @@ def _controller_passes_joint_check(
     available_joints: set,
     skipped_controllers: set,
 ) -> bool:
-    """Return True if controller should be included."""
     if not any(pattern.lower() in name.lower() for pattern in patterns):
         return False
     if not robot_description or not available_joints:
@@ -139,7 +124,6 @@ def detect_controllers(
     ros2_control_config=None,
     include_legacy_sections=False,
 ):
-    """Detect controllers matching name patterns."""
     # Import here to avoid circular imports
     from .robot_utils import load_robot_config
     
@@ -231,7 +215,6 @@ def detect_and_spawn_controllers(
     use_sim_time=False,
     include_legacy_sections=False,
 ):
-    """Detect controllers from preloaded config and return spawner nodes."""
     if config is None:
         return [], []
     controllers = detect_controllers(
@@ -245,22 +228,6 @@ def detect_and_spawn_controllers(
 
 
 def create_controller_spawners(controllers, use_sim_time=False):
-    """
-    Create spawner nodes for controllers.
-    
-    Args:
-        controllers (list): List of controller configurations
-        use_sim_time (bool): Whether to use simulation time
-        
-    Returns:
-        list: List of Node objects for controller spawners
-        
-    Example:
-        >>> controllers = detect_controllers('cr5', 'x5', ['hand'])
-        >>> spawners = create_controller_spawners(controllers, use_sim_time=True)
-        >>> print(len(spawners))
-        1
-    """
     spawners = []
     
     for controller in controllers:

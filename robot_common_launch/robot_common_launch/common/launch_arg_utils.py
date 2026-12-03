@@ -19,17 +19,14 @@ CONTROL_PREFIX = "control_"
 
 REAL_HARDWARE = frozenset({"real"})
 
-# Controllers / RSP follow /clock for these backends.
 SIM_TIME_HARDWARE = frozenset({"gz", "isaac", "isaac_sim"})
 
 
 def hardware_uses_sim_time(hardware: str) -> bool:
-    """Whether ``hardware`` implies ``use_sim_time:=true``."""
     return str(hardware or "").strip().lower() in SIM_TIME_HARDWARE
 
 
 def resolve_use_sim_time(hardware: str, use_sim_time_arg: str = "") -> bool:
-    """Explicit true/false wins; empty falls back to ``hardware_uses_sim_time``."""
     raw = str(use_sim_time_arg or "").strip().lower()
     if raw in ("true", "1", "yes"):
         return True
@@ -47,8 +44,6 @@ _TCP_OFFSET_XACRO_KEYS = (
     "right_tcp_offset_rpy",
 )
 
-# launch ``type`` values that select arm topology (left/right/dual),
-# not symmetric end-effector keys — must not become left_type/right_type.
 _ARM_TOPOLOGY_TYPE_KEYS = frozenset({
     "left",
     "right",
@@ -61,7 +56,7 @@ _POSE_EXPR_GLOBALS = {
     "radians": math.radians,
 }
 
-def _is_arm_topology_type(type_key: str) -> bool:
+def is_arm_topology_type(type_key: str) -> bool:
     return _strip_eef_key(type_key) in _ARM_TOPOLOGY_TYPE_KEYS
 
 
@@ -70,7 +65,6 @@ def _strip_eef_key(value: str) -> str:
 
 
 def _mapping_value_ok(value: Any) -> bool:
-    """True when value should be injected into xacro mappings (skip empty list/str)."""
     if value is None:
         return False
     if isinstance(value, (list, tuple, dict)) and len(value) == 0:
@@ -152,13 +146,10 @@ _PLATFORM_XACRO_KEYS = (
     "chassis_joints_movable",
 )
 
-# Kit keys like ``foo_v2`` live in ``foo_description`` when ``foo_v2_description``
-# does not exist.
 _KIT_GENERATION_SUFFIX = re.compile(r"_v\d+$")
 
 
 def create_platform_launch_arguments():
-    """Launch args for humanoid / mobile-base xacro (not used by bare manipulators)."""
     from launch.actions import DeclareLaunchArgument
 
     return [
@@ -181,7 +172,6 @@ def create_platform_launch_arguments():
 
 
 def _expand_side_pair(sym: str, left: str, right: str) -> Tuple[str, str]:
-    """Symmetric shorthand + per-side overrides (same rules as end_effectors)."""
     sym = _strip_eef_key(sym)
     left = _strip_eef_key(left)
     right = _strip_eef_key(right)
@@ -195,7 +185,6 @@ def _expand_side_pair(sym: str, left: str, right: str) -> Tuple[str, str]:
 
 
 def _resolve_pose_token(token: str, *, field: str) -> str:
-    """Evaluate one xyz/rpy component; allow numbers or pi/PI/radians expressions."""
     raw = str(token).strip()
     if not raw:
         raise ValueError(f"empty component in {field}")
@@ -259,7 +248,6 @@ def _resolve_pose_token(token: str, *, field: str) -> str:
 
 
 def resolve_pose_triplet(value: str, *, field: str = "tcp_offset") -> str:
-    """Split an xyz/rpy triplet, resolve expressions, return space-separated floats."""
     text = _strip_eef_key(value)
     if not text:
         return ""
@@ -272,17 +260,6 @@ def resolve_pose_triplet(value: str, *, field: str = "tcp_offset") -> str:
 
 
 def normalize_robot_profile(data: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Normalize robot profile to {xacro, eef, ft, hardware, control} for launch code.
-
-    Schema:
-      platform: chassis / arms / skin / variant / chassis_joints_movable — always apply
-      defaults.end_effectors: type|left|right — when use_profile_eef
-      defaults.ft: type|left|right — always with profile
-      defaults.tcp_offset: xyz|rpy|left_*|right_* — always with profile → xacro keys
-      hardware: applied when hardware:=real
-      control.patch: ros2_control overrides
-    """
     if not isinstance(data, dict) or not data:
         return {}
 
@@ -390,7 +367,6 @@ def resolve_profile_path(launch_configurations: Dict[str, str]) -> str:
 
 
 def _cli_launch_value(launch_configurations: Dict[str, str], key: str) -> str:
-    """Read a launch arg from LaunchConfiguration or ``key:=value`` on the CLI."""
     value = str(launch_configurations.get(key, "") or "").strip()
     if value:
         return value
@@ -402,7 +378,6 @@ def _cli_launch_value(launch_configurations: Dict[str, str], key: str) -> str:
 
 
 def use_profile_end_effectors(launch_configurations: Dict[str, str]) -> bool:
-    """When false, ``defaults.end_effectors`` from robot.local.yaml are not applied."""
     val = _cli_launch_value(launch_configurations, "use_profile_eef").lower()
     if val:
         return val not in ("false", "0", "no")
@@ -410,7 +385,6 @@ def use_profile_end_effectors(launch_configurations: Dict[str, str]) -> bool:
 
 
 def _profile_eef_pair(profile: Dict[str, Any]) -> Tuple[str, str]:
-    """Left/right type keys from profile ``eef`` section."""
     eef = profile.get("eef")
     if not isinstance(eef, dict) or not eef:
         return "", ""
@@ -425,13 +399,12 @@ def resolve_side_eef_types(
     launch_configurations: Dict[str, str],
     profile: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str]:
-    """Per-side EEF type keys for xacro and ros2_control compose."""
     left = _strip_eef_key(_cli_launch_value(launch_configurations, "left_type"))
     right = _strip_eef_key(_cli_launch_value(launch_configurations, "right_type"))
     launch_type = _strip_eef_key(_cli_launch_value(launch_configurations, "type"))
 
     if launch_type and not left and not right:
-        if _is_arm_topology_type(launch_type):
+        if is_arm_topology_type(launch_type):
             return "", ""
         return launch_type, launch_type
 
@@ -452,7 +425,6 @@ def resolve_side_ft_types(
     launch_configurations: Dict[str, str],
     profile: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str]:
-    """CLI ft/left_ft/right_ft over profile defaults.ft (always, not gated by use_profile_eef)."""
     left = _strip_eef_key(_cli_launch_value(launch_configurations, "left_ft"))
     right = _strip_eef_key(_cli_launch_value(launch_configurations, "right_ft"))
     sym = _strip_eef_key(_cli_launch_value(launch_configurations, "ft"))
@@ -471,12 +443,6 @@ def resolve_tcp_offset(
     launch_configurations: Dict[str, str],
     profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, str]:
-    """
-    Resolve left/right tcp_offset xyz/rpy (CLI > profile), with expression evaluation.
-
-    Returns keys: left_tcp_offset_xyz, left_tcp_offset_rpy, right_tcp_offset_xyz,
-    right_tcp_offset_rpy (only non-empty).
-    """
     profile_xacro = {}
     if profile:
         px = profile.get("xacro") or {}
@@ -516,7 +482,6 @@ def resolve_tcp_offset(
 
 
 def resolve_control_patch(profile: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """ros2_control overrides from robot.local.yaml control.patch (deep-merged after compose)."""
     if not profile:
         return {}
     control_section = profile.get("control") or {}
@@ -530,12 +495,10 @@ def resolve_control_sides(
     launch_configurations: Dict[str, str],
     profile: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str]:
-    """Alias for :func:`resolve_side_eef_types` (ros2_control compose)."""
     return resolve_side_eef_types(launch_configurations, profile)
 
 
 def get_xacro_arg_default(xacro_file: str, arg_name: str) -> str:
-    """Read ``<xacro:arg name="..." default="...">`` from a xacro file."""
     try:
         with open(xacro_file, "r", encoding="utf-8") as handle:
             content = handle.read()
@@ -561,7 +524,6 @@ def _xacro_declares_arg(xacro_file: str, arg_name: str) -> bool:
 
 
 def get_robot_xacro_arg_default(robot_name: str, arg_name: str) -> str:
-    """Read a xacro arg default from ``<robot>_description/xacro/robot.xacro``."""
     xacro_file = _robot_xacro_path(robot_name)
     if not xacro_file:
         return ""
@@ -569,7 +531,6 @@ def get_robot_xacro_arg_default(robot_name: str, arg_name: str) -> str:
 
 
 def robot_xacro_declares_arg(robot_name: str, arg_name: str) -> bool:
-    """True when ``<robot>_description/xacro/robot.xacro`` declares ``arg_name``."""
     xacro_file = _robot_xacro_path(robot_name)
     if not xacro_file:
         return False
@@ -590,7 +551,6 @@ def _robot_xacro_path(robot_name: str) -> str:
 
 
 def _description_package_exists(robot_name: str) -> bool:
-    """True when ``{robot_name}_description`` is on the ament index. Quiet on miss."""
     if not robot_name:
         return False
     try:
@@ -607,7 +567,6 @@ def resolve_robot_variant(
     profile: Optional[Dict[str, Any]] = None,
     robot_name: str = "",
 ) -> str:
-    """Platform variant: launch ``variant`` > profile ``xacro.variant`` > robot xacro default."""
     variant = _strip_eef_key(_cli_launch_value(launch_configurations, "variant"))
     if variant:
         return variant
@@ -629,7 +588,6 @@ def resolve_robot_arms(
     profile: Optional[Dict[str, Any]] = None,
     robot_name: str = "",
 ) -> str:
-    """Dual-arm kit: launch ``arms`` > profile ``xacro.arms`` > robot xacro default."""
     arms = _strip_eef_key(_cli_launch_value(launch_configurations, "arms"))
     if arms:
         return arms
@@ -649,7 +607,6 @@ def resolve_robot_type(
     profile: Optional[Dict[str, Any]] = None,
     robot_name: str = "",
 ) -> str:
-    """EEF type: launch ``type`` > robot xacro default."""
     launch_type = _strip_eef_key(_cli_launch_value(launch_configurations, "type"))
     if launch_type:
         return launch_type
@@ -659,12 +616,6 @@ def resolve_robot_type(
 
 
 def planning_robot_for_arm_family(arm_family: str) -> str:
-    """Resolve an ``arms:=`` / ``variant:=`` kit key to a ``{name}_description`` stem.
-
-    Uses the kit key as the package name when ``{key}_description`` exists.
-    Otherwise strips a trailing ``_v<digits>`` generation suffix and retries
-    (``foo_v2`` → ``foo_description``). Returns empty when no such package exists.
-    """
     key = _strip_eef_key(arm_family)
     if not key:
         return ""
@@ -703,7 +654,6 @@ def build_xacro_mappings(
 
     mappings: Dict[str, str] = {"ros2_control_hardware_type": hardware}
 
-    # IsaacSimSystem ArtRoot (launch_configurations / emit_control).
     isaac_prim = str(launch_configurations.get("isaac_prim_path") or "").strip()
     if isaac_prim:
         mappings["isaac_prim_path"] = isaac_prim
@@ -717,7 +667,6 @@ def build_xacro_mappings(
     xacro_overrides = extract_prefixed_args(launch_configurations, XACRO_PREFIX)
     for key in ("type", "left_type", "right_type"):
         xacro_overrides.pop(key, None)
-    # Prefer first-class ft/tcp_offset resolve over raw xacro_ leftovers for those keys.
     for key in (
         "left_ft",
         "right_ft",
@@ -731,7 +680,6 @@ def build_xacro_mappings(
         if isinstance(profile_hardware, dict):
             for key, value in profile_hardware.items():
                 if _mapping_value_ok(value):
-                    # Avoid dumping Python list repr; join numeric lists as CSV if needed.
                     if isinstance(value, (list, tuple)):
                         mappings[str(key)] = ",".join(str(v) for v in value)
                     else:

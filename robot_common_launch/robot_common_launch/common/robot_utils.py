@@ -29,8 +29,6 @@ _robot_description_cache = {}
 
 @dataclass(frozen=True)
 class RobotConfigMeta:
-    """Metadata returned alongside load_robot_config."""
-
     compose_applied: bool
     type_yaml_found: bool
     patch_applied: bool
@@ -92,34 +90,18 @@ def _build_robot_config_meta(
 
 
 def clear_config_cache():
-    """Clear the ros2_control config cache."""
     global _config_cache
     _config_cache.clear()
     print("[INFO] Config cache cleared")
 
 
 def clear_robot_description_cache():
-    """Clear the robot_description cache."""
     global _robot_description_cache
     _robot_description_cache.clear()
     print("[INFO] Robot description cache cleared")
 
 
 def get_robot_package_path(robot_name):
-    """
-    Get common robot-related paths.
-    
-    Args:
-        robot_name (str): Name of the robot (e.g., 'cr5', 'arx5', etc.)
-        
-    Returns:
-        str: Path to the robot description package, or None if not found
-        
-    Example:
-        >>> robot_path = get_robot_package_path('cr5')
-        >>> print(robot_path)
-        '/opt/ros/humble/share/cr5_description'
-    """
     robot_pkg = robot_name + "_description"
     try:
         robot_pkg_path = get_package_share_directory(robot_pkg)
@@ -130,11 +112,6 @@ def get_robot_package_path(robot_name):
 
 
 def _deep_merge_dicts(base, override):
-    """
-    Recursively merge dictionaries without mutating inputs.
-
-    Values from override win when both sides define the same key.
-    """
     if not isinstance(base, dict):
         base = {}
     if not isinstance(override, dict):
@@ -150,7 +127,6 @@ def _deep_merge_dicts(base, override):
 
 
 def write_temp_ros2_control_yaml(config_dict, *, quiet: bool = False):
-    """Write merged ros2_control config to a temp YAML file for ros2_control_node."""
     fd, path = tempfile.mkstemp(suffix=".yaml", prefix="ros2_control_merged_")
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
         yaml.safe_dump(config_dict, handle, default_flow_style=False, sort_keys=False)
@@ -160,7 +136,6 @@ def write_temp_ros2_control_yaml(config_dict, *, quiet: bool = False):
 
 
 def _strip_eef_controllers_from_config(config):
-    """Remove per-side gripper/hand sections before EEF compose merge."""
     for controller_name in list(config.keys()):
         if controller_name.endswith("_gripper_controller") or controller_name.endswith(
             "_hand_controller"
@@ -187,7 +162,6 @@ def load_robot_config(
     hardware="",
     yaml_only=False,
 ):
-    """Load ros2_control YAML with compose / overlays / patch."""
     effective_type, left, right = resolve_compose_type_key(robot_type, control_left, control_right)
     if (
         not yaml_only
@@ -198,10 +172,11 @@ def load_robot_config(
         default_type = resolve_robot_type({}, None, robot_name)
         if default_type:
             effective_type, left, right = resolve_compose_type_key(default_type, "", "")
-            print(
-                f"[INFO] Using robot xacro default type '{default_type}' "
-                f"for control compose"
-            )
+            if effective_type or left or right:
+                print(
+                    f"[INFO] Using robot xacro default type '{default_type}' "
+                    f"for control compose"
+                )
     asymmetric = is_compose_asymmetric(left, right)
     patch = control_patch if isinstance(control_patch, dict) else {}
     variant_key = str(robot_variant or "").strip()
@@ -331,11 +306,6 @@ def load_robot_config(
 
 
 def extract_info_file_name_from_config(config, launch_mode=None, default="task"):
-    """
-    Read OCS2 task .info stem from merged ros2_control config.
-
-    launch_mode: full_body → wbc; split_body / demo → arm; None → wbc then arm.
-    """
     if not isinstance(config, dict):
         return default
 
@@ -343,7 +313,6 @@ def extract_info_file_name_from_config(config, launch_mode=None, default="task")
     if mode == "full_body":
         order = ("ocs2_wbc_controller", "ocs2_arm_controller")
     elif mode in ("split_body", "demo"):
-        # Do not fall back to ocs2_wbc (e.g. fixed_base on humanoid); planning uses arm .info only.
         order = ("ocs2_arm_controller",)
     else:
         order = ("ocs2_wbc_controller", "ocs2_arm_controller")
@@ -366,7 +335,6 @@ def get_info_file_name(
     control_right="",
     control_patch=None,
 ):
-    """Return info_file_name from merged ros2_control config, or 'task'."""
     config, _, _meta = load_robot_config(
         robot_name,
         config_type,
@@ -379,7 +347,6 @@ def get_info_file_name(
 
 
 def get_gz_bridge_config_path(robot_name):
-    """Resolve Gazebo bridge YAML path for a robot."""
     robot_pkg_path = get_robot_package_path(robot_name)
     
     if robot_pkg_path is not None:
@@ -417,10 +384,6 @@ def get_ros2_control_robot_description(
     launch_configurations=None,
     robot_profile=None,
 ):
-    """
-    Generate ros2_control robot_description from xacro with optional mappings dict
-    or launch profile / prefixed arguments.
-    """
     global _robot_description_cache
 
     if mappings is None:
@@ -433,7 +396,6 @@ def get_ros2_control_robot_description(
                 mappings["type"] = robot_type
             if hardware == "gz":
                 mappings["gazebo"] = "true"
-    # ros2_control: EEF stays actuated for adaptive_gripper_controller; OCS2 uses planning URDF only.
     mappings["eef_fixed_joints"] = "false"
 
     cache_key = _mappings_cache_key(robot_name, hardware, mappings)
@@ -466,11 +428,6 @@ def get_ros2_control_robot_description(
 
 
 def get_planning_urdf_cache_dir(robot_name):
-    """Writable cache directory for xacro-generated planning URDF files.
-
-    Defaults to /tmp so reboot clears stale xacro caches. Override with
-    OCS2_PLANNING_URDF_DIR when a persistent cache is desired.
-    """
     if override := os.environ.get("OCS2_PLANNING_URDF_DIR", "").strip():
         base = override
     else:
@@ -481,7 +438,6 @@ def get_planning_urdf_cache_dir(robot_name):
 
 
 def write_planning_urdf_cache(robot_name, urdf_content, cache_key=""):
-    """Write planning URDF XML to cache; returns absolute file path."""
     if not urdf_content:
         return ""
     suffix = cache_key if cache_key else "default"
@@ -502,7 +458,6 @@ _XACRO_SIDE_EEF_ARG_PATTERN = re.compile(
 
 
 def _planning_xacro_supports_side_eef(robot_name: str) -> bool:
-    """True when planning xacro declares per-side EEF args (left_type/right_type)."""
     if robot_name in _XACRO_SIDE_EEF_SUPPORT_CACHE:
         return _XACRO_SIDE_EEF_SUPPORT_CACHE[robot_name]
 
@@ -535,7 +490,6 @@ planning_xacro_supports_side_eef = _planning_xacro_supports_side_eef
 
 
 def _resolve_planning_scope(planning_robot_name, launch_configurations, planning_scope=""):
-    """Resolve ``arms`` / ``full`` planning scope; default ``full``."""
     configs = launch_configurations or {}
     scope = (planning_scope or configs.get("planning_scope", "")).strip().lower()
     if scope in (PLANNING_SCOPE_ARMS, PLANNING_SCOPE_FULL):
@@ -554,19 +508,16 @@ def _planning_xacro_mappings(
     planning_scope=PLANNING_SCOPE_FULL,
     planning_robot_name="",
 ):
-    """Xacro mappings for OCS2 planning URDF (kinematic tree without EEF/chassis actuation DOF)."""
     configs = launch_configurations or {}
 
     mappings = build_xacro_mappings(hardware, configs, robot_profile)
     mappings.pop("ros2_control_hardware_type", None)
     mappings.pop("gazebo", None)
-    # Planning URDF: freeze chassis wheels/steer and EEF actuation in xacro (not via .info removeJoints).
     mappings["eef_fixed_joints"] = "true"
     mappings["chassis_joints_movable"] = "false"
 
     if planning_scope == PLANNING_SCOPE_ARMS:
         mappings.pop("chassis", None)
-        # Default dual topology for arms-only scope; keep explicit launch/profile value.
         mappings.setdefault("topology", "dual")
         if _planning_xacro_supports_side_eef(planning_robot_name):
             left_type = mappings.get("left_type", "").strip()
@@ -576,11 +527,9 @@ def _planning_xacro_mappings(
             elif not mappings.get("type", "").strip():
                 mappings.pop("type", None)
         else:
-            # xacro has no left_type/right_type: keep symmetric launch ``type``.
             mappings.pop("left_type", None)
             mappings.pop("right_type", None)
             if not mappings.get("type", "").strip():
-                # Do not inject a synthetic type when xacro already declares a default.
                 mappings.pop("type", None)
 
     return mappings
@@ -599,16 +548,6 @@ def build_planning_urdf_launch_params(
     robot_profile=None,
     planning_scope="",
 ):
-    """
-    Generate planning URDF from xacro/robot.xacro and return controller params.
-
-    planning_scope:
-      - arms  : split-body OCS2 — dual-arm tree (injects topology:=dual; root arm_base)
-      - full  : full-body WBC — whole robot (e.g. fiveages_w2 / cobot_magic_v1 xacro)
-
-    Returns dict with planning_urdf_variant / planning_urdf_path, or empty dict
-    when xacro planning URDF cannot be generated.
-    """
     configs = launch_configurations or {}
 
     profile_path = robot_profile
@@ -673,7 +612,6 @@ def resolve_planning_urdf_file_or_fail(
     robot_profile=None,
     planning_scope="",
 ):
-    """Return cached xacro planning URDF path, or None after logging an error."""
     profile_path = robot_profile
     if not profile_path:
         profile_path = resolve_profile_path(launch_configurations or {}) or None
@@ -704,7 +642,6 @@ def get_planning_robot_description(
     hardware="mock_components",
     planning_scope="",
 ):
-    """Generate kinematic planning URDF from xacro/robot.xacro (no ros2_control)."""
     profile_path = robot_profile
     if not profile_path and launch_configurations is not None:
         profile_path = resolve_profile_path(launch_configurations) or None
@@ -736,7 +673,6 @@ def get_planning_robot_description(
 
 
 def get_gz_image_bridge_topics(robot_name):
-    """Return optional Gazebo image-bridge topic list for a robot."""
     robot_pkg_path = get_robot_package_path(robot_name)
     
     if robot_pkg_path is None:
@@ -765,7 +701,6 @@ def get_gz_image_bridge_topics(robot_name):
 
 
 def parse_task_info(task_file_path):
-    """Parse dual_arm_mode / frames from an OCS2 task.info."""
     dual_arm_mode = False
     control_base_frame = "world"
     marker_fixed_frame = None
@@ -790,7 +725,6 @@ def parse_task_info(task_file_path):
         if base_frame_match:
             control_base_frame = base_frame_match.group(1)
 
-        # Types: 1=WheelBased, 4=OmniWheelBased — EE/targets in world.
         model_type_match = re.search(r'manipulatorModelType\s+(\d+)', content)
         if model_type_match and int(model_type_match.group(1)) in (1, 4):
             control_base_frame = "world"
@@ -808,7 +742,6 @@ def prepare_arms_target_manager_parameters(
     marker_fixed_frame=None,
     hand_controllers=None,
 ):
-    """Build ArmsTargetManager node parameters."""
     if not task_file_path:
         print(f"[ERROR] No task_file provided")
         return []

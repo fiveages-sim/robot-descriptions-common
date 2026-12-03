@@ -34,7 +34,6 @@ def _is_eef_joint(joint_name: str) -> bool:
 
 
 def _extract_base_joint_state_joints(config: Dict[str, Any]) -> List[str]:
-    """Derive non-EEF joints for joint_state_broadcaster from robot package config."""
     jsb_joints = (
         config.get("joint_state_broadcaster", {})
         .get("ros__parameters", {})
@@ -99,12 +98,10 @@ _PASSIVE_EEF_TYPES = frozenset({"suction_cup"})
 
 
 def _is_passive_eef_type(eef_type: str) -> bool:
-    """End effectors with no ros2_control joints or controllers."""
     return eef_type.strip().lower() in _PASSIVE_EEF_TYPES
 
 
 def _iter_registry_hand_type_keys(registry: Dict[str, Any]) -> List[str]:
-    """Registered EEF type keys with category hand (excludes _defaults)."""
     keys: List[str] = []
     for key, entry in registry.items():
         if key == _REGISTRY_DEFAULTS_KEY:
@@ -115,13 +112,11 @@ def _iter_registry_hand_type_keys(registry: Dict[str, Any]) -> List[str]:
 
 
 def _is_probable_hand_type(eef_type: str) -> bool:
-    """Heuristic: unregistered hand-like keys should not get gripper fallback."""
     normalized = eef_type.strip().lower()
     if not normalized or normalized == "none":
         return False
 
     registry = _load_registry()
-    # Unregistered variants of a registered hand family (e.g. linkerhand_o8 from linkerhand_o6).
     for key in _iter_registry_hand_type_keys(registry):
         if "_" not in key:
             continue
@@ -150,9 +145,10 @@ def has_explicit_registry_entry(eef_type: str) -> bool:
 
 
 def resolve_registry_entry(eef_type: str) -> Optional[Dict[str, Any]]:
-    """Resolve EEF registry entry; unregistered grippers fall back to _defaults.gripper."""
+    from .launch_arg_utils import is_arm_topology_type
+
     normalized = eef_type.strip()
-    if not normalized or normalized == "none":
+    if not normalized or normalized == "none" or is_arm_topology_type(normalized):
         return None
 
     registry = _load_registry()
@@ -171,7 +167,6 @@ def resolve_registry_entry(eef_type: str) -> Optional[Dict[str, Any]]:
 
 
 def _apply_side_placeholders(content: str, side: str) -> str:
-    """Expand side names and an optional numeric sign (- left, + right)."""
     side_prefix = f"{side}_"
     side_sign = "-" if side == "left" else "+"
     return (
@@ -235,7 +230,6 @@ def _enrich_fragment_from_robot_type_config(
     robot_name: str,
     category: str,
 ) -> Dict[str, Any]:
-    """Merge per-type ros2_control params from the robot package (symmetric load)."""
     if not fragment or not robot_name or category != "gripper":
         return fragment
 
@@ -289,7 +283,6 @@ def _has_per_side_eef_controllers(config: Dict[str, Any]) -> bool:
 
 
 def _has_dual_arm_joint_naming(config: Dict[str, Any]) -> bool:
-    """True when motion-controller joints name both left_ and right_ arm chains."""
     left_count = 0
     right_count = 0
     for section in _MOTION_CONTROLLER_SECTIONS:
@@ -310,13 +303,6 @@ def _is_single_arm_robot_for_compose(
     config: Optional[Dict[str, Any]],
     robot_name: str = "",
 ) -> bool:
-    """
-    Detect single-arm topology for EEF compose.
-
-    Dual-arm robots (left_/right_ joints or per-side controllers, or xacro with
-    left_type/right_type) keep the per-side gripper template ({side_}gripper_joint).
-    Single-arm robots map compose output onto gripper_controller / gripper_joint.
-    """
     if not config:
         return False
     if _has_dual_arm_joint_naming(config):
@@ -338,7 +324,6 @@ def normalize_single_arm_compose(
     composed: Dict[str, Any],
     robot_name: str = "",
 ) -> Dict[str, Any]:
-    """Rewrite per-side gripper compose for single-arm robots."""
     if not composed or not _is_single_arm_robot_for_compose(base_config, robot_name):
         return composed
 
@@ -373,7 +358,6 @@ def normalize_single_arm_compose(
 
 
 def _extract_side_from_robot_yaml(config: Dict[str, Any], side: str, category: str) -> Dict[str, Any]:
-    """Fallback: extract one side from a symmetric robot package type yaml."""
     fragment: Dict[str, Any] = {}
     if category == "gripper":
         key = f"{side}_gripper_controller"
@@ -432,7 +416,6 @@ def compose_control_config(
     robot_name: str = "",
     base_config: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Build merged control yaml dict from per-side EEF types."""
     composed: Dict[str, Any] = {}
     fragments: List[Dict[str, Any]] = []
     single_arm = _is_single_arm_robot_for_compose(base_config, robot_name)
@@ -482,13 +465,11 @@ def compose_control_config(
                 "interfaces": ["position", "velocity", "effort"],
             }
         }
-        # Internal compose metadata; must not appear in ros2_control params file.
         composed.pop("joint_state_extra_joints", None)
     return normalize_single_arm_compose(base_config, composed, robot_name)
 
 
 def is_compose_asymmetric(control_left: str, control_right: str) -> bool:
-    """True when per-side compose is required (incl. one bare arm + one EEF)."""
     return control_left.strip() != control_right.strip()
 
 
@@ -497,15 +478,18 @@ def resolve_compose_type_key(
     control_left: str,
     control_right: str,
 ) -> Tuple[str, str, str]:
-    """
-    Returns (effective_type_for_yaml, control_left, control_right).
-    When asymmetric, effective_type is empty and compose uses left/right.
-    """
+    from .launch_arg_utils import is_arm_topology_type
+
     left = control_left.strip()
     right = control_right.strip()
     lt = launch_type.strip()
 
     if is_compose_asymmetric(left, right):
+        return "", left, right
+
+    if lt and is_arm_topology_type(lt):
+        if left and right:
+            return left, left, right
         return "", left, right
 
     if lt:

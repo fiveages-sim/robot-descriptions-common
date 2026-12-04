@@ -19,7 +19,7 @@ CONTROL_PREFIX = "control_"
 
 REAL_HARDWARE = frozenset({"real"})
 
-SIM_TIME_HARDWARE = frozenset({"gz", "isaac", "isaac_sim"})
+SIM_TIME_HARDWARE = frozenset({"gz", "isaac", "isaac_sim", "motrix_sim"})
 
 
 def hardware_uses_sim_time(hardware: str) -> bool:

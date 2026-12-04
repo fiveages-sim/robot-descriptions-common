@@ -1,8 +1,9 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-	<!-- hardware_type: gz | mock_components | isaac | isaac_sim
-	     isaac → TopicBasedSystem; isaac_sim → IsaacSimSystem (+ isaac_prim_path) -->
+	<!-- hardware_type: gz | mock_components | isaac | isaac_sim | motrix_sim
+	     isaac → TopicBasedSystem; isaac_sim → IsaacSimSystem (+ isaac_prim_path);
+	     motrix_sim → MotrixSystem (in-process MotrixSim) -->
 	<xacro:arg name="isaac_prim_path" default=""/>
 
 	<xacro:macro name="simulation_hardware_plugin" params="hardware_type">
@@ -22,6 +23,9 @@
 		<xacro:if value="${hardware_type == 'isaac_sim'}">
 			<plugin>isaacsim_ros2_control/IsaacSimSystem</plugin>
 			<param name="prim_path">$(arg isaac_prim_path)</param>
+		</xacro:if>
+		<xacro:if value="${hardware_type == 'motrix_sim'}">
+			<plugin>motrix_ros2_control/MotrixSystem</plugin>
 		</xacro:if>
 	</xacro:macro>
 

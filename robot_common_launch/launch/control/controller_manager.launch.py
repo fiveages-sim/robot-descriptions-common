@@ -30,7 +30,7 @@ def generate_launch_description():
     use_sim_time_arg = DeclareLaunchArgument(
         "use_sim_time",
         default_value="",
-        description="Empty → derive from hardware (gz/isaac/isaac_sim → true)",
+        description="Empty → derive from hardware (gz/isaac/isaac_sim/motrix_sim → true)",
     )
 
     world_arg = DeclareLaunchArgument(
@@ -48,7 +48,7 @@ def generate_launch_description():
     hardware_arg = DeclareLaunchArgument(
         "hardware",
         default_value="mock_components",
-        description="mock_components | gz | isaac | isaac_sim | real",
+        description="mock_components | gz | isaac | isaac_sim | motrix_sim | real",
     )
 
     remappings_arg = DeclareLaunchArgument(

@@ -113,6 +113,7 @@ common.yaml
 | `gz` | `GazeboSimSystem` | true | Gazebo |
 | `isaac` | `TopicBasedSystem` | true | 话题桥 `/isaac/joint_*` |
 | `isaac_sim` | `IsaacSimSystem` | true | 进程内 CM；需 `isaac_prim_path`（ArtRoot） |
+| `motrix_sim` | `MotrixSystem` | true | MotrixSim 进程内 CM（`motrix_ros2_control`） |
 | `real` | 各机真机块 | false | 不走 simulation macro |
 
 `isaac_sim` 时把 ArtRoot 经 `launch_configurations["isaac_prim_path"]`（或 emit `--isaac-prim-path`）传入 `build_xacro_mappings`，写入 `<param name="prim_path">`。无 prim 时 URDF 仍可生成，但 CM 无法绑定 articulation。

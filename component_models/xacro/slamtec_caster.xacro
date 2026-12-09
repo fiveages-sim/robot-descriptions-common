@@ -6,15 +6,26 @@
 	     -> {prefix}_caster_wheel_joint (roll Y) -> {prefix}_caster_wheel.
 	     Mount/swivel origin at swivel axis ∩ cut plane; wheel at tire center.
 	     Trail ≈ (-0.02662, 0, -0.05332). Not in ros2_control. -->
-	<xacro:macro name="SlamtecCaster" params="prefix parent xyz movable:=true">
+	<xacro:macro name="SlamtecCaster" params="prefix parent xyz movable:=true inertial_set:=default">
+		<!-- inertial_set: default = legacy synthetic figures; g1d = unitree_ros g1_d_with_dex1_1.urdf -->
+		<xacro:property name="caster_inertial_g1d" value="${str(inertial_set).lower() in ['g1d', 'g1d_official', 'g1d_1', 'g1d-1', 'official']}"/>
 		<xacro:property name="caster_joint_type" value="${'continuous' if movable else 'fixed'}"/>
 
 		<link name="${prefix}_caster_mount">
-			<inertial>
-				<origin xyz="0 0 0"/>
-				<mass value="0.05"/>
-				<inertia ixx="1e-05" ixy="0" ixz="0" iyy="1e-05" iyz="0" izz="1e-05"/>
-			</inertial>
+			<xacro:if value="${caster_inertial_g1d}">
+				<inertial>
+					<origin xyz="0 0 0"/>
+					<mass value="0.0001"/>
+					<inertia ixx="1e-08" ixy="0" ixz="0" iyy="1e-08" iyz="0" izz="1e-08"/>
+				</inertial>
+			</xacro:if>
+			<xacro:unless value="${caster_inertial_g1d}">
+				<inertial>
+					<origin xyz="0 0 0"/>
+					<mass value="0.05"/>
+					<inertia ixx="1e-05" ixy="0" ixz="0" iyy="1e-05" iyz="0" izz="1e-05"/>
+				</inertial>
+			</xacro:unless>
 			<visual>
 				<geometry>
 					<mesh filename="file://$(find component_models)/meshes/slamtec/caster_mount.glb"/>
@@ -28,11 +39,43 @@
 		</joint>
 
 		<link name="${prefix}_caster_swivel">
-			<inertial>
-				<origin xyz="0 0 0"/>
-				<mass value="0.08"/>
-				<inertia ixx="2e-05" ixy="0" ixz="0" iyy="2e-05" iyz="0" izz="2e-05"/>
-			</inertial>
+			<xacro:if value="${caster_inertial_g1d}">
+				<xacro:if value="${prefix == 'fl'}">
+					<inertial>
+						<origin xyz="-0.00333810985887 -0.00134456753492 -0.0157749965559"/>
+						<mass value="0.057459324358"/>
+						<inertia ixx="5.74085265156e-05" ixy="2.06612130521e-07" ixz="-7.89461243602e-06" iyy="4.80452502001e-05" iyz="4.77552565881e-07" izz="4.82756766118e-05"/>
+					</inertial>
+				</xacro:if>
+				<xacro:if value="${prefix == 'fr'}">
+					<inertial>
+						<origin xyz="-0.00479613991551 -0.00211556753499 -0.0157750372997"/>
+						<mass value="0.0574593243578"/>
+						<inertia ixx="5.74085266391e-05" ixy="2.06613356522e-07" ixz="-7.89462042681e-06" iyy="4.80457795109e-05" iyz="4.77552584359e-07" izz="4.82762058047e-05"/>
+					</inertial>
+				</xacro:if>
+				<xacro:if value="${prefix == 'rl'}">
+					<inertial>
+						<origin xyz="-0.00254413991952 0.000102432465027 -0.0208110372998"/>
+						<mass value="0.0574593243578"/>
+						<inertia ixx="5.74085266104e-05" ixy="2.06613057371e-07" ixz="-7.89461857031e-06" iyy="4.80456564348e-05" iyz="4.77552579868e-07" izz="4.82760827558e-05"/>
+					</inertial>
+				</xacro:if>
+				<xacro:if value="${prefix == 'rr'}">
+					<inertial>
+						<origin xyz="-0.00402713992412 -0.000668567534928 -0.0208110372999"/>
+						<mass value="0.0574593243579"/>
+						<inertia ixx="5.74085265197e-05" ixy="2.06612168156e-07" ixz="-7.89461269591e-06" iyy="4.80452675792e-05" iyz="4.77552566438e-07" izz="4.82756939869e-05"/>
+					</inertial>
+				</xacro:if>
+			</xacro:if>
+			<xacro:unless value="${caster_inertial_g1d}">
+				<inertial>
+					<origin xyz="0 0 0"/>
+					<mass value="0.08"/>
+					<inertia ixx="2e-05" ixy="0" ixz="0" iyy="2e-05" iyz="0" izz="2e-05"/>
+				</inertial>
+			</xacro:unless>
 			<visual>
 				<geometry>
 					<mesh filename="file://$(find component_models)/meshes/slamtec/caster_swivel.glb"/>
@@ -47,11 +90,43 @@
 		</joint>
 
 		<link name="${prefix}_caster_wheel">
-			<inertial>
-				<origin xyz="0 0 0"/>
-				<mass value="0.12"/>
-				<inertia ixx="5e-05" ixy="0" ixz="0" iyy="8e-05" iyz="0" izz="5e-05"/>
-			</inertial>
+			<xacro:if value="${caster_inertial_g1d}">
+				<xacro:if value="${prefix == 'fl'}">
+					<inertial>
+						<origin xyz="0.00177664827021 -0.00140472062025 -0.00432884444214"/>
+						<mass value="0.0925647599142"/>
+						<inertia ixx="2.7732472286e-05" ixy="2.56259877672e-08" ixz="9.93499997469e-11" iyy="3.87336918663e-05" iyz="3.23749068907e-10" izz="2.77536938642e-05"/>
+					</inertial>
+				</xacro:if>
+				<xacro:if value="${prefix == 'fr'}">
+					<inertial>
+						<origin xyz="0.000318130048605 -0.00217572061356 -0.00432892593005"/>
+						<mass value="0.0925647599143"/>
+						<inertia ixx="2.7732472286e-05" ixy="2.56259877534e-08" ixz="9.93491343845e-11" iyy="3.87336918664e-05" iyz="3.23749082356e-10" izz="2.77536938643e-05"/>
+					</inertial>
+				</xacro:if>
+				<xacro:if value="${prefix == 'rl'}">
+					<inertial>
+						<origin xyz="0.0025706182043 4.22793797474e-05 -0.00936488518609"/>
+						<mass value="0.0925647599142"/>
+						<inertia ixx="2.7732472286e-05" ixy="2.56259877558e-08" ixz="9.93491334193e-11" iyy="3.87336918663e-05" iyz="3.23749076432e-10" izz="2.77536938642e-05"/>
+					</inertial>
+				</xacro:if>
+				<xacro:if value="${prefix == 'rr'}">
+					<inertial>
+						<origin xyz="0.0010876182043 -0.000728720620257 -0.00936488518609"/>
+						<mass value="0.0925647599142"/>
+						<inertia ixx="2.7732472286e-05" ixy="2.56259877566e-08" ixz="9.93491332129e-11" iyy="3.87336918663e-05" iyz="3.23749076116e-10" izz="2.77536938642e-05"/>
+					</inertial>
+				</xacro:if>
+			</xacro:if>
+			<xacro:unless value="${caster_inertial_g1d}">
+				<inertial>
+					<origin xyz="0 0 0"/>
+					<mass value="0.12"/>
+					<inertia ixx="5e-05" ixy="0" ixz="0" iyy="8e-05" iyz="0" izz="5e-05"/>
+				</inertial>
+			</xacro:unless>
 			<visual>
 				<geometry>
 					<mesh filename="file://$(find component_models)/meshes/slamtec/caster_wheel.glb"/>

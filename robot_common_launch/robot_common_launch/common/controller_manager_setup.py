@@ -117,13 +117,6 @@ def create_controller_manager_nodes(
     control_left: str = "",
     control_right: str = "",
 ) -> List[Any]:
-    """
-    Create robot_state_publisher, optional Gazebo stack, ros2_control_node, and
-    joint_state_broadcaster spawner.
-
-    When preloaded_config/meta are provided (OCS2 parent launch), skip reloading
-    ros2_control config and skip re-resolving profile/sides/variant.
-    """
     configs = launch_configurations or {}
     robot_profile_path = resolve_profile_path(configs)
     if preloaded_config is not None:

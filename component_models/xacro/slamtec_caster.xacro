@@ -12,7 +12,6 @@
 
 		<link name="${prefix}_caster_mount">
 			<inertial>
-				<origin xyz="0 0 0"/>
 				<mass value="0.0001"/>
 				<inertia ixx="1e-08" ixy="0" ixz="0" iyy="1e-08" iyz="0" izz="1e-08"/>
 			</inertial>
@@ -41,7 +40,6 @@
 			</visual>
 		</link>
 		<joint name="${prefix}_caster_swivel_joint" type="${caster_joint_type}">
-			<origin xyz="0 0 0"/>
 			<parent link="${prefix}_caster_mount"/>
 			<child link="${prefix}_caster_swivel"/>
 			<axis xyz="0 0 1"/>
@@ -49,7 +47,6 @@
 
 		<link name="${prefix}_caster_wheel">
 			<inertial>
-				<origin xyz="0 0 0"/>
 				<mass value="0.0925647599142"/>
 				<inertia ixx="2.7732472286e-05" ixy="2.56259877672e-08" ixz="9.93499997469e-11" iyy="3.87336918663e-05" iyz="3.23749068907e-10" izz="2.77536938642e-05"/>
 			</inertial>

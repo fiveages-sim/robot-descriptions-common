@@ -138,7 +138,7 @@ def extract_prefixed_args(
     return result
 
 
-_ARM_MDH_XACRO_KEYS = ("left_arm_mdh", "right_arm_mdh")
+_ARM_MDH_XACRO_KEYS = ("arm_mdh", "left_arm_mdh", "right_arm_mdh")
 
 _PLATFORM_XACRO_KEYS = (
     "chassis",
@@ -262,6 +262,26 @@ def resolve_pose_triplet(value: str, *, field: str = "tcp_offset") -> str:
     return " ".join(_resolve_pose_token(p, field=field) for p in parts)
 
 
+def _encode_arm_mdh(value: Any, key: str) -> str:
+    field = f"platform.{key}"
+    if not isinstance(value, list):
+        raise ValueError(f"{field} must be a list of MDH rows")
+
+    columns = "[alpha_deg, a_mm, d_mm, theta_deg]"
+    for index, row in enumerate(value, start=1):
+        try:
+            valid = (
+                isinstance(row, list)
+                and len(row) == 4
+                and all(type(item) in (int, float) and math.isfinite(item) for item in row)
+            )
+        except OverflowError:
+            valid = False
+        if not valid:
+            raise ValueError(f"{field} row {index} must contain {columns} as finite numbers")
+    return ";".join(",".join(str(item) for item in row) for row in value)
+
+
 def normalize_robot_profile(data: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(data, dict) or not data:
         return {}
@@ -291,16 +311,7 @@ def normalize_robot_profile(data: Dict[str, Any]) -> Dict[str, Any]:
         if key in _ARM_MDH_XACRO_KEYS:
             if value is None or value == []:
                 continue
-            if not isinstance(value, list) or len(value) != 7:
-                raise ValueError(f"platform.{key} must contain seven [alpha_deg, a_mm, d_mm] rows")
-            for index, row in enumerate(value, start=1):
-                if (
-                    not isinstance(row, list)
-                    or len(row) != 3
-                    or any(type(item) not in (int, float) or not math.isfinite(item) for item in row)
-                ):
-                    raise ValueError(f"platform.{key} joint {index} must contain three finite numbers")
-            xacro[key] = ";".join(",".join(str(item) for item in row) for row in value)
+            xacro[key] = _encode_arm_mdh(value, key)
         elif _mapping_value_ok(value) or (key == "variant" and value == ""):
             xacro[key] = value
 

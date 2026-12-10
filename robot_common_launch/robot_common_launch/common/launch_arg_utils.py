@@ -138,12 +138,15 @@ def extract_prefixed_args(
     return result
 
 
+_ARM_MDH_XACRO_KEYS = ("left_arm_mdh", "right_arm_mdh")
+
 _PLATFORM_XACRO_KEYS = (
     "chassis",
     "arms",
     "skin",
     "variant",
     "chassis_joints_movable",
+    *_ARM_MDH_XACRO_KEYS,
 )
 
 _KIT_GENERATION_SUFFIX = re.compile(r"_v\d+$")
@@ -284,8 +287,22 @@ def normalize_robot_profile(data: Dict[str, Any]) -> Dict[str, Any]:
 
     plat = platform if isinstance(platform, dict) else {}
     for key in _PLATFORM_XACRO_KEYS:
-        if key in plat and (_mapping_value_ok(plat[key]) or (key == "variant" and plat[key] == "")):
-            xacro[key] = plat[key]
+        value = plat.get(key)
+        if key in _ARM_MDH_XACRO_KEYS:
+            if value is None or value == []:
+                continue
+            if not isinstance(value, list) or len(value) != 7:
+                raise ValueError(f"platform.{key} must contain seven [alpha_deg, a_mm, d_mm] rows")
+            for index, row in enumerate(value, start=1):
+                if (
+                    not isinstance(row, list)
+                    or len(row) != 3
+                    or any(type(item) not in (int, float) or not math.isfinite(item) for item in row)
+                ):
+                    raise ValueError(f"platform.{key} joint {index} must contain three finite numbers")
+            xacro[key] = ";".join(",".join(str(item) for item in row) for row in value)
+        elif _mapping_value_ok(value) or (key == "variant" and value == ""):
+            xacro[key] = value
 
     eef: Dict[str, str] = {}
     ft: Dict[str, str] = {}

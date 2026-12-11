@@ -159,7 +159,7 @@ def create_common_launch_arguments():
 def build_visualization_xacro_mappings(robot_name: str, launch_configurations: dict) -> dict:
     from .launch_arg_utils import (
         XACRO_PREFIX,
-        _PLATFORM_XACRO_KEYS,
+        _DESCRIPTION_XACRO_KEYS,
         _TCP_OFFSET_XACRO_KEYS,
         _apply_ft_and_tcp_to_mappings,
         _cli_launch_value,
@@ -181,12 +181,12 @@ def build_visualization_xacro_mappings(robot_name: str, launch_configurations: d
         profile_xacro = {}
 
     mappings: dict = {}
-    for key in _PLATFORM_XACRO_KEYS:
+    for key in _DESCRIPTION_XACRO_KEYS:
         value = profile_xacro.get(key)
         if _mapping_value_ok(value) or (key == "variant" and value == ""):
             mappings[key] = str(value).strip()
 
-    for key in ("collider", "direction", "skin", *_PLATFORM_XACRO_KEYS):
+    for key in ("collider", "direction", "skin", *_DESCRIPTION_XACRO_KEYS):
         value = _cli_launch_value(launch_configurations, key)
         if value and str(value).strip():
             mappings[key] = str(value).strip()

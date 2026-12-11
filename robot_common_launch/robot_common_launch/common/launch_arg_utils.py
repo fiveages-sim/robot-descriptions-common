@@ -138,7 +138,11 @@ def extract_prefixed_args(
     return result
 
 
-_ARM_MDH_XACRO_KEYS = ("arm_mdh", "left_arm_mdh", "right_arm_mdh")
+_MDH_XACRO_KEYS = {
+    "arm": "arm_mdh",
+    "left": "left_arm_mdh",
+    "right": "right_arm_mdh",
+}
 
 _PLATFORM_XACRO_KEYS = (
     "chassis",
@@ -146,8 +150,9 @@ _PLATFORM_XACRO_KEYS = (
     "skin",
     "variant",
     "chassis_joints_movable",
-    *_ARM_MDH_XACRO_KEYS,
 )
+
+_DESCRIPTION_XACRO_KEYS = (*_PLATFORM_XACRO_KEYS, *_MDH_XACRO_KEYS.values())
 
 _KIT_GENERATION_SUFFIX = re.compile(r"_v\d+$")
 
@@ -262,8 +267,7 @@ def resolve_pose_triplet(value: str, *, field: str = "tcp_offset") -> str:
     return " ".join(_resolve_pose_token(p, field=field) for p in parts)
 
 
-def _encode_arm_mdh(value: Any, key: str) -> str:
-    field = f"platform.{key}"
+def _encode_arm_mdh(value: Any, field: str) -> str:
     if not isinstance(value, list):
         raise ValueError(f"{field} must be a list of MDH rows")
 
@@ -293,6 +297,7 @@ def normalize_robot_profile(data: Dict[str, Any]) -> Dict[str, Any]:
     if (
         not isinstance(platform, dict)
         and not isinstance(defaults, dict)
+        and "kinematics" not in data
         and not has_control
         and not has_hardware
     ):
@@ -308,12 +313,25 @@ def normalize_robot_profile(data: Dict[str, Any]) -> Dict[str, Any]:
     plat = platform if isinstance(platform, dict) else {}
     for key in _PLATFORM_XACRO_KEYS:
         value = plat.get(key)
-        if key in _ARM_MDH_XACRO_KEYS:
-            if value is None or value == []:
-                continue
-            xacro[key] = _encode_arm_mdh(value, key)
-        elif _mapping_value_ok(value) or (key == "variant" and value == ""):
+        if _mapping_value_ok(value) or (key == "variant" and value == ""):
             xacro[key] = value
+
+    # A stale calibration must not quietly fall back to the nominal model.
+    for side, key in _MDH_XACRO_KEYS.items():
+        if plat.get(key) not in (None, []):
+            raise ValueError(f"platform.{key} has moved to kinematics.mdh.{side}")
+
+    kinematics = data.get("kinematics", {})
+    if not isinstance(kinematics, dict):
+        raise ValueError("kinematics must be a mapping")
+    mdh = kinematics.get("mdh", {})
+    if not isinstance(mdh, dict):
+        raise ValueError("kinematics.mdh must be a mapping with arm, left or right keys")
+    for side, value in mdh.items():
+        if side not in _MDH_XACRO_KEYS:
+            raise ValueError(f"kinematics.mdh has an unsupported key: {side!r}")
+        if value is not None and value != []:
+            xacro[_MDH_XACRO_KEYS[side]] = _encode_arm_mdh(value, f"kinematics.mdh.{side}")
 
     eef: Dict[str, str] = {}
     ft: Dict[str, str] = {}
@@ -743,7 +761,7 @@ def build_xacro_mappings(
         mappings["collider"] = "simple"
 
     robot_name = str(launch_configurations.get("robot") or "")
-    for key in _PLATFORM_XACRO_KEYS:
+    for key in _DESCRIPTION_XACRO_KEYS:
         value = _cli_launch_value(launch_configurations, key)
         if value:
             mappings[key] = value

@@ -34,6 +34,7 @@ ros2 launch … robot_profile:=/path/to/profile.yaml  [+ CLI args]
 | YAML 段 | 随 `robot_profile:=` | 说明 |
 |---------|----------------------|------|
 | `platform` | 始终 | 底盘 / 双臂套件 / `variant` / `chassis_joints_movable` 等 → xacro |
+| `kinematics.mdh` | 始终 | 本机机械臂标定 → xacro；由机型决定是否使用 |
 | `defaults.end_effectors` | 仅 `use_profile_eef:=true`（默认） | 末端类型；可被 CLI 关掉以改用 `type` / `left_type` / `right_type` |
 | `defaults.ft` | 始终 | 力传感器；**不受** `use_profile_eef` 影响 |
 | `defaults.tcp_offset` | 始终 | 虚拟 tip 偏移；注入前做表达式求值 |
@@ -48,9 +49,12 @@ platform:
   arms: <key>                 # 双臂套件（机型相关；对应 {key}_description 或带 _vN 后缀）
   variant: <key>
   chassis_joints_movable: "true"|"false"
-  arm_mdh: []                 # 无侧别独立单臂
-  left_arm_mdh: []            # 左臂
-  right_arm_mdh: []           # 右臂
+
+kinematics:
+  mdh:
+    arm: []                   # 无侧别独立单臂
+    left: []                  # 左臂
+    right: []                 # 右臂
 
 defaults:
   end_effectors:

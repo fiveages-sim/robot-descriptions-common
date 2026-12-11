@@ -14,8 +14,10 @@ ROBOT_NAVIGATION_CONFIG_FILENAME = 'navigation.yaml'
 
 # ament package name -> workspace-relative source directory (for pre-build fallback)
 _SOURCE_PACKAGE_PATHS: Dict[str, str] = {
-    'fiveages_w2_description': os.path.join('src', 'fa-w2-description'),
-    'fiveages_w2_common_description': os.path.join('src', 'fa-w2-components'),
+    'fiveages_w2_description': os.path.join(
+        'src', 'robot-descriptions-fiveages', 'robot', 'w2_description'),
+    'fiveages_w2_common_description': os.path.join(
+        'src', 'robot-descriptions-fiveages', 'common', 'w2_common_description'),
     'robot_common_launch': os.path.join(
         'src', 'robot-descriptions-common', 'robot_common_launch'),
 }
@@ -28,7 +30,6 @@ _nav_config_cache: Dict[str, dict] = {}
 
 
 def find_map_yaml_in_directory(directory: str) -> Optional[str]:
-    """Prefer map.yaml; otherwise first *.yaml in directory (lexicographic)."""
     if not os.path.isdir(directory):
         return None
     primary = os.path.join(directory, 'map.yaml')
@@ -41,7 +42,6 @@ def find_map_yaml_in_directory(directory: str) -> Optional[str]:
 
 
 def get_package_share(pkg_name: str, ws_dir: Optional[str] = None) -> Optional[str]:
-    """Return package share directory; fallback to workspace source tree when not installed."""
     if not pkg_name:
         return None
     try:
@@ -75,11 +75,6 @@ def load_robot_navigation_config(
     robot_name: str = '',
     ws_dir: Optional[str] = None,
 ) -> dict:
-    """
-    Load {robot}_description/config/navigation.yaml if present.
-
-    Expected keys: map_config_package, nav_config_package (ament package names).
-    """
     robot_name = (robot_name or '').strip()
     if not robot_name:
         return {}
@@ -123,13 +118,6 @@ def build_config_search_chain(
     *,
     chain_kind: str = 'map',
 ) -> List[Tuple[str, str]]:
-    """
-    Build ordered (package_name, share_path) pairs for map or nav2 lookup.
-
-    Order:
-      explicit launch arg -> robot config/navigation.yaml -> {robot}_description
-      -> robot_common_launch
-    """
     robot_name = (robot_name or '').strip()
     robot_nav = load_robot_navigation_config(robot_name, ws_dir)
     yaml_pkg = ''
@@ -186,7 +174,6 @@ def default_map_yaml(
     ws_dir: Optional[str] = None,
     map_folder: str = DEFAULT_MAP_FOLDER,
 ) -> str:
-    """Default map yaml under robot_common_launch (or source fallback)."""
     common_share = get_package_share('robot_common_launch', ws_dir)
     if common_share:
         default_dir = os.path.join(common_share, 'config', 'maps', map_folder)
@@ -212,10 +199,6 @@ def resolve_map_yaml(
     ws_dir: Optional[str] = None,
     default_map_yaml_path: Optional[str] = None,
 ) -> str:
-    """
-    Resolve map for map_server: absolute yaml path, folder name, or relative path under
-    config/maps search chain; else default_map_yaml_path.
-    """
     fallback = default_map_yaml_path or default_map_yaml(ws_dir)
     raw = (map_arg or '').strip()
     if not raw:
@@ -261,7 +244,6 @@ def resolve_nav2_params(
     ws_dir: Optional[str] = None,
     default_params_yaml: Optional[str] = None,
 ) -> str:
-    """Resolve Nav2 params yaml; explicit params_file wins."""
     explicit = (params_file or '').strip()
     if explicit:
         return os.path.abspath(os.path.expanduser(explicit))
@@ -297,11 +279,6 @@ def list_navigation_maps(
     map_config_package: str = '',
     ws_dir: Optional[str] = None,
 ) -> List[dict]:
-    """
-    List valid map folder names from the map search chain.
-
-    Returns dicts: id, source (package name), yaml_path, default (bool).
-    """
     entries: Dict[str, dict] = {}
     order: List[str] = []
 

@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot name="ruiyan" xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <!-- 睿研 H2：两个方向均使用同一个模型宏。 -->
   <xacro:arg name="direction" default="1"/>
+  <xacro:arg name="fixed_passive_joints" default="false"/>
+  <xacro:property name="hand_direction" value="${int('$(arg direction)')}"/>
+  <xacro:unless value="${hand_direction in (1, -1)}">
+    ${xacro.fatal('Ruiyan H2 direction must be 1 or -1')}
+  </xacro:unless>
+
   <xacro:include filename="$(find ruiyan_description)/xacro/h2.xacro"/>
-  <!-- direction 已传入模型宏，具体镜像变换尚未实现。 -->
-  <xacro:if value="${int('$(arg direction)') == 1}">
-    <xacro:Ruiyan_H2 name="" direction="$(arg direction)"/>
-  </xacro:if>
-  <xacro:if value="${int('$(arg direction)') == -1}">
-    <xacro:Ruiyan_H2 name="" direction="$(arg direction)"/>
-  </xacro:if>
+  <xacro:Ruiyan_H2 name="" direction="${hand_direction}" fixed_passive_joints="$(arg fixed_passive_joints)"/>
 </robot>

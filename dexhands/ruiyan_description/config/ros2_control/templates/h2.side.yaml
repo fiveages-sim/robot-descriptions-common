@@ -1,0 +1,30 @@
+{side}_hand_controller:
+  ros__parameters:
+    update_rate: 50
+    movej_interpolation_type: "None"
+    home_interpolation_type: "None"
+    joints:
+      - {side_}hand_thumb_joint1
+      - {side_}hand_thumb_joint2
+      - {side_}hand_index_joint1
+      - {side_}hand_middle_joint1
+      - {side_}hand_ring_joint1
+      - {side_}hand_pinky_joint1
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+    home_1: [1.39, 0.0, 0.0, 0.0, 0.0, 0.0]
+    home_2: [1.39, 0.6, 0.5, 0.5, 0.5, 0.5]
+
+joint_state_extra_joints:
+  - {side_}hand_thumb_joint1
+  - {side_}hand_thumb_joint2
+  - {side_}hand_thumb_joint3
+  - {side_}hand_index_joint1
+  - {side_}hand_index_joint2
+  - {side_}hand_middle_joint1
+  - {side_}hand_middle_joint2
+  - {side_}hand_ring_joint1
+  - {side_}hand_ring_joint2
+  - {side_}hand_pinky_joint1
+  - {side_}hand_pinky_joint2

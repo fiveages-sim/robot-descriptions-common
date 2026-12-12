@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="../axes.xacro"/>
+
+  <xacro:macro name="ry_h2_w0611_motor" params="name motor_id full_stroke_deg:=0 position_command:=false">
+    <xacro:if value="${position_command}">
+      <xacro:unless value="${full_stroke_deg > 0}">
+        ${xacro.fatal('position command requires a calibrated full stroke for', name)}
+      </xacro:unless>
+    </xacro:if>
+    <joint name="${name}">
+      <param name="motor_id">${motor_id}</param>
+      <xacro:if value="${full_stroke_deg > 0}">
+        <param name="full_stroke_deg">${full_stroke_deg}</param>
+      </xacro:if>
+      <xacro:if value="${position_command}">
+        <command_interface name="position">
+          <param name="min">0.0</param>
+          <param name="max">${math.radians(full_stroke_deg)}</param>
+        </command_interface>
+      </xacro:if>
+      <xacro:unless value="${position_command}">
+        <command_interface name="stroke"/>
+      </xacro:unless>
+      <command_interface name="max_vel"/>
+      <command_interface name="max_torqe"/>
+      <state_interface name="stroke"/>
+      <state_interface name="stroke_rate"/>
+      <state_interface name="current"/>
+      <state_interface name="tactile_force"/>
+      <state_interface name="fault_code"/>
+      <xacro:if value="${full_stroke_deg > 0}">
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </xacro:if>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="ry_h2_passive" params="name source coefficients">
+    <joint name="${name}">
+      <param name="source_joint">${source}</param>
+      <param name="polynomial_deg">${coefficients}</param>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="ry_h2_w0611_interfaces" params="name motor_roles:=default position_command:=false">
+    <xacro:property name="prefix" value="${name + '_' if name else ''}"/>
+    <xacro:property name="roles" value="${list(ry_h2_w0611_roles) if motor_roles == 'default' else motor_roles.split(',')}"/>
+    <xacro:unless value="${python.sorted(roles) == python.sorted(ry_h2_w0611_roles)}">
+      ${xacro.fatal('motor_roles must list each of thumb_rotation,thumb_flexion,index,middle,ring,little exactly once')}
+    </xacro:unless>
+    <xacro:macro name="configured_motor" params="id">
+      <xacro:property name="joint" value="${ry_h2_w0611_roles[roles[id - 1]]}"/>
+      <xacro:ry_h2_w0611_motor name="${prefix + joint[0]}" motor_id="${id}"
+          full_stroke_deg="${joint[1]}" position_command="${position_command}"/>
+    </xacro:macro>
+    <xacro:configured_motor id="1"/>
+    <xacro:configured_motor id="2"/>
+    <xacro:configured_motor id="3"/>
+    <xacro:configured_motor id="4"/>
+    <xacro:configured_motor id="5"/>
+    <xacro:configured_motor id="6"/>
+
+    <!-- x and y in degrees, descending powers x^5 to x^0. -->
+    <xacro:property name="index_fit" value="5.479369868615671e-09 -1.1958076874238342e-06 0.00013220201243385561 -0.01220497988167919 1.787709939844394 0.017716399913049487"/>
+    <xacro:ry_h2_passive name="${prefix}thumb_joint3" source="${prefix}thumb_joint2"
+        coefficients="0.000000002 -0.000001058 0.000114023 0.003809467 0.026455364 -0.155850645"/>
+    <xacro:ry_h2_passive name="${prefix}index_joint2" source="${prefix}index_joint1"
+        coefficients="${index_fit}"/>
+    <xacro:ry_h2_passive name="${prefix}middle_joint2" source="${prefix}middle_joint1"
+        coefficients="9.705609085840111e-09 -2.071137946904778e-06 0.00018618584567884098 -0.011361194969473666 1.6221355976644407 -0.513598392523308"/>
+    <xacro:ry_h2_passive name="${prefix}ring_joint2" source="${prefix}ring_joint1"
+        coefficients="${index_fit}"/>
+    <xacro:ry_h2_passive name="${prefix}pinky_joint2" source="${prefix}pinky_joint1"
+        coefficients="8.199180632891187e-09 -2.0024672032914967e-06 0.00022665878136395972 -0.01838208570951543 2.003300379878457 0.0472947707126879"/>
+  </xacro:macro>
+</robot>

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 睿研 H2 左手模型，原始数据来自 W0611LV。 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="axes.xacro"/>
   <!-- 外观材质内嵌在 GLB 中。 -->
-  <xacro:macro name="Ruiyan_H2" params="name direction:=1">
+  <xacro:macro name="Ruiyan_H2" params="name direction:=1 fixed_passive_joints:=false">
     <xacro:property name="prefix" value="${name + '_' if name else ''}" />
 
     <!-- ============================================================ -->
@@ -70,7 +71,8 @@
       <parent link="${prefix}hand_base" />
       <child link="${prefix}thumb_link1" />
       <axis xyz="0 0 ${direction}" />
-      <limit lower="0" upper="2.128" effort="0" velocity="0" />
+      <xacro:property name="upper" value="${math.radians(ry_h2_w0611_roles['thumb_rotation'][1])}"/>
+      <limit lower="0" upper="${upper}" effort="0" velocity="${2 * upper}" />
     </joint>
 
     <link name="${prefix}thumb_link2">
@@ -101,7 +103,8 @@
       <parent link="${prefix}thumb_link1" />
       <child link="${prefix}thumb_link2" />
       <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.745" effort="0" velocity="0" />
+      <xacro:property name="upper" value="${math.radians(ry_h2_w0611_roles['thumb_flexion'][1])}"/>
+      <limit lower="0" upper="${upper}" effort="0" velocity="${2 * upper}" />
     </joint>
 
     <link name="${prefix}thumb_link3">
@@ -127,12 +130,14 @@
       </collision>
     </link>
 
-    <joint name="${prefix}thumb_joint3" type="revolute">
+    <joint name="${prefix}thumb_joint3" type="${'fixed' if fixed_passive_joints else 'revolute'}">
       <origin xyz="0.033431 0.043734 0" rpy="0 0 0" />
       <parent link="${prefix}thumb_link2" />
       <child link="${prefix}thumb_link3" />
-      <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.344" effort="0" velocity="0" />
+      <xacro:unless value="${fixed_passive_joints}">
+        <axis xyz="0 0 1" />
+        <limit lower="-0.003" upper="1.344" effort="0" velocity="0" />
+      </xacro:unless>
     </joint>
 
     <link name="${prefix}thumb_link4">
@@ -195,7 +200,8 @@
       <parent link="${prefix}hand_base" />
       <child link="${prefix}index_link1" />
       <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.571" effort="0" velocity="0" />
+      <xacro:property name="upper" value="${math.radians(ry_h2_w0611_roles['index'][1])}"/>
+      <limit lower="0" upper="${upper}" effort="0" velocity="${2 * upper}" />
     </joint>
 
     <link name="${prefix}index_link2">
@@ -221,12 +227,14 @@
       </collision>
     </link>
 
-    <joint name="${prefix}index_joint2" type="revolute">
+    <joint name="${prefix}index_joint2" type="${'fixed' if fixed_passive_joints else 'revolute'}">
       <origin xyz="-0.001 -0.042 0" rpy="0 0 0" />
       <parent link="${prefix}index_link1" />
       <child link="${prefix}index_link2" />
-      <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.954" effort="0" velocity="0" />
+      <xacro:unless value="${fixed_passive_joints}">
+        <axis xyz="0 0 1" />
+        <limit lower="0" upper="1.961" effort="0" velocity="0" />
+      </xacro:unless>
     </joint>
 
     <link name="${prefix}index_link3">
@@ -289,7 +297,8 @@
       <parent link="${prefix}hand_base" />
       <child link="${prefix}middle_link1" />
       <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.571" effort="0" velocity="0" />
+      <xacro:property name="upper" value="${math.radians(ry_h2_w0611_roles['middle'][1])}"/>
+      <limit lower="0" upper="${upper}" effort="0" velocity="${2 * upper}" />
     </joint>
 
     <link name="${prefix}middle_link2">
@@ -315,12 +324,14 @@
       </collision>
     </link>
 
-    <joint name="${prefix}middle_joint2" type="revolute">
+    <joint name="${prefix}middle_joint2" type="${'fixed' if fixed_passive_joints else 'revolute'}">
       <origin xyz="-0.001 -0.052 0" rpy="0 0 0" />
       <parent link="${prefix}middle_link1" />
       <child link="${prefix}middle_link2" />
-      <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.921" effort="0" velocity="0" />
+      <xacro:unless value="${fixed_passive_joints}">
+        <axis xyz="0 0 1" />
+        <limit lower="-0.009" upper="1.931" effort="0" velocity="0" />
+      </xacro:unless>
     </joint>
 
     <link name="${prefix}middle_link3">
@@ -383,7 +394,8 @@
       <parent link="${prefix}hand_base" />
       <child link="${prefix}ring_link1" />
       <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.571" effort="0" velocity="0" />
+      <xacro:property name="upper" value="${math.radians(ry_h2_w0611_roles['ring'][1])}"/>
+      <limit lower="0" upper="${upper}" effort="0" velocity="${2 * upper}" />
     </joint>
 
     <link name="${prefix}ring_link2">
@@ -409,12 +421,14 @@
       </collision>
     </link>
 
-    <joint name="${prefix}ring_joint2" type="revolute">
+    <joint name="${prefix}ring_joint2" type="${'fixed' if fixed_passive_joints else 'revolute'}">
       <origin xyz="-0.001 -0.042 0" rpy="0 0 0" />
       <parent link="${prefix}ring_link1" />
       <child link="${prefix}ring_link2" />
-      <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.954" effort="0" velocity="0" />
+      <xacro:unless value="${fixed_passive_joints}">
+        <axis xyz="0 0 1" />
+        <limit lower="0" upper="1.961" effort="0" velocity="0" />
+      </xacro:unless>
     </joint>
 
     <link name="${prefix}ring_link3">
@@ -477,7 +491,8 @@
       <parent link="${prefix}hand_base" />
       <child link="${prefix}pinky_link1" />
       <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.521" effort="0" velocity="0" />
+      <xacro:property name="upper" value="${math.radians(ry_h2_w0611_roles['little'][1])}"/>
+      <limit lower="0" upper="${upper}" effort="0" velocity="${2 * upper}" />
     </joint>
 
     <link name="${prefix}pinky_link2">
@@ -503,12 +518,14 @@
       </collision>
     </link>
 
-    <joint name="${prefix}pinky_joint2" type="revolute">
+    <joint name="${prefix}pinky_joint2" type="${'fixed' if fixed_passive_joints else 'revolute'}">
       <origin xyz="-0.001 -0.037 0" rpy="0 0 0" />
       <parent link="${prefix}pinky_link1" />
       <child link="${prefix}pinky_link2" />
-      <axis xyz="0 0 1" />
-      <limit lower="0" upper="1.921" effort="0" velocity="0" />
+      <xacro:unless value="${fixed_passive_joints}">
+        <axis xyz="0 0 1" />
+        <limit lower="0" upper="1.933" effort="0" velocity="0" />
+      </xacro:unless>
     </joint>
 
     <link name="${prefix}pinky_link3">

@@ -1,6 +1,6 @@
 controller_manager:
   ros__parameters:
-    update_rate: 100
+    update_rate: 50
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
@@ -25,32 +25,21 @@ joint_state_broadcaster:
     interfaces:
       - position
       - velocity
-      - effort
 
 hand_joint_controller:
   ros__parameters:
-    update_rate: 100
-    movej_interpolation_type: "none"
-    home_interpolation_type: "none"
+    update_rate: 50
+    movej_interpolation_type: "None"
+    home_interpolation_type: "None"
     joints:
       - thumb_joint1
       - thumb_joint2
-      - thumb_joint3
       - index_joint1
-      - index_joint2
       - middle_joint1
-      - middle_joint2
       - ring_joint1
-      - ring_joint2
       - pinky_joint1
-      - pinky_joint2
-    command_interfaces:
-      - position
-    state_interfaces:
-      - position
-      - velocity
-    home_1: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-    home_2: [1.19, 1.46, 0.74, 1.22, 1.80, 1.28, 1.68, 1.28, 1.72, 1.20, 1.92]
-    home_duration: 3.0
-    movej_duration: 3.0
-    hold_position_threshold: 0.1
+    command_interfaces: [position]
+    state_interfaces: [position, velocity]
+
+    home_1: [1.39, 0.0, 0.0, 0.0, 0.0, 0.0]
+    home_2: [1.39, 0.6, 0.5, 0.5, 0.5, 0.5]

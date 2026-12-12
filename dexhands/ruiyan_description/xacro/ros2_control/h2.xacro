@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <!-- 模型的 11 个可动关节；实物独立驱动及联动关系需另行确认。 -->
+  <!-- GenericSystem 仅模拟独立关节，不计算机械联动。 -->
   <xacro:macro name="ruiyan_h2_interfaces" params="name">
     <xacro:property name="prefix" value="${name + '_' if name else ''}"/>
 

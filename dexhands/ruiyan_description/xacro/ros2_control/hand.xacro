@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <robot name="ruiyan_h2" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="type" default="h2"/>
   <xacro:arg name="direction" default="1"/>
+  <xacro:arg name="can_interface" default="can0"/>
+  <xacro:arg name="ros2_control_hardware_type" default="mock_components"/>
+  <xacro:property name="hardware_type" value="$(arg ros2_control_hardware_type)"/>
+
+  <xacro:unless value="${'$(arg type)' == 'h2'}">
+    ${xacro.fatal('Ruiyan hand type must be h2')}
+  </xacro:unless>
+  <xacro:unless value="${'$(arg direction)' in ('1', '-1')}">
+    ${xacro.fatal('Ruiyan H2 direction must be 1 or -1')}
+  </xacro:unless>
+  <xacro:unless value="${hardware_type in ('real_can', 'mock_components')}">
+    ${xacro.fatal('Ruiyan hand hardware must be real_can or mock_components')}
+  </xacro:unless>
 
   <!-- 单手运行的固定参考系；整机集成时由机械臂装配关系替代。 -->
   <link name="world"/>
@@ -10,16 +24,21 @@
     <child link="hand_base"/>
   </joint>
 
-  <!-- 机械模型：沿用普通入口的左右手选择。 -->
-  <xacro:include filename="$(find ruiyan_description)/xacro/hand.xacro"/>
+  <xacro:include filename="$(find ruiyan_description)/xacro/h2.xacro"/>
+  <xacro:Ruiyan_H2 name="" direction="${int('$(arg direction)')}"/>
 
-  <!-- Mock 硬件：用于验证控制接口，不连接实物。 -->
-  <ros2_control name="ruiyan_h2_system" type="system">
-    <hardware>
-      <plugin>mock_components/GenericSystem</plugin>
-    </hardware>
+  <xacro:if value="${hardware_type == 'real_can'}">
+    <xacro:include filename="$(find ruiyan_description)/xacro/ros2_control/side_systems.xacro"/>
+    <xacro:ruiyan_can_system name="ry_h2_w0611_can_system" joint_prefix="" can_interface="$(arg can_interface)"/>
+  </xacro:if>
 
+  <xacro:if value="${hardware_type == 'mock_components'}">
     <xacro:include filename="$(find ruiyan_description)/xacro/ros2_control/h2.xacro"/>
-    <xacro:ruiyan_h2_interfaces name=""/>
-  </ros2_control>
+    <ros2_control name="ruiyan_h2_system" type="system">
+      <hardware>
+        <plugin>mock_components/GenericSystem</plugin>
+      </hardware>
+      <xacro:ruiyan_h2_interfaces name=""/>
+    </ros2_control>
+  </xacro:if>
 </robot>

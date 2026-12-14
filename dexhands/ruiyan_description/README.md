@@ -2,13 +2,11 @@
 
 ## 启动
 
-在 `fa_w2_ws` 中执行。实机使用经典 CAN 1 Mbit/s。
+在 `fa_w2_ws` 中执行。实机驱动自动将已关闭的接口配置为经典 CAN 1 Mbit/s 并启动，需有相应的 sudo 权限。已启动的接口必须使用相同配置。
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
-sudo ip link set can0 down
-sudo ip link set can0 up type can bitrate 1000000
 ros2 launch basic_joint_controller hand.launch.py \
   hand:=ruiyan type:=h2 hardware:=real_can direction:=1 \
   can_interface:=can0 use_rviz:=false

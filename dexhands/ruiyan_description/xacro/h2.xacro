@@ -601,13 +601,52 @@
       <child link="${prefix}Empty_Link61" />
     </joint>
   </xacro:macro>
-  <!-- H2 mirrors local X across hands. Mirrored TCP yaw angles sum to pi. -->
-  <xacro:macro name="ruiyan_h2_side" params="side fixed_joints:=false">
-    <xacro:Ruiyan_H2 name="${side}_hand" direction="${1 if side == 'left' else -1}" fixed_joints="${fixed_joints}"/>
-    <joint name="${side}_hand_base_joint" type="fixed">
-      <origin xyz="0 0 0" rpy="0 0 ${pi/4 if side == 'right' else 3*pi/4}"/>
+
+  <!-- CAD +Y maps to adapter +Z. Both yaw angles are relative to TCP. -->
+  <xacro:macro name="ruiyan_h2_side" params="side adapter_yaw hand_yaw fixed_joints:=false six_hole:=false">
+    <xacro:property name="adapter_mesh" value="package://ruiyan_description/meshes/H2/${'m20s_adapter' if six_hole else 'ar5_adapter'}.glb"/>
+    <link name="${side}_hand_adapter">
+      <xacro:unless value="${six_hole}">
+        <inertial>
+          <origin xyz="0.000336406077811263 3.58396249195087e-10 0.0073828780336664" rpy="${pi/2} 0 0"/>
+          <mass value="0.138686808260154"/>
+          <inertia ixx="4.98646919348442e-05" ixy="-2.61732739221654e-07" ixz="-6.6186354510851e-13"
+                   iyy="9.3014046623245e-05" iyz="3.90773281696644e-13" izz="4.89380148421389e-05"/>
+        </inertial>
+      </xacro:unless>
+      <!-- M20S fit model. Inertia estimated from the six-hole mesh at the original material density. -->
+      <xacro:if value="${six_hole}">
+        <inertial>
+          <origin xyz="0.0003386733 -0.0000001297 0.0073724917" rpy="${pi/2} 0 0"/>
+          <mass value="0.135783145"/>
+          <inertia ixx="4.86746e-05" ixy="-2.63921e-07" ixz="5.09211e-10"
+                   iyy="9.07013e-05" iyz="3.15210e-11" izz="4.77694e-05"/>
+        </inertial>
+      </xacro:if>
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><mesh filename="${adapter_mesh}"/></geometry>
+        <material name="${side}_hand_adapter_material">
+          <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><mesh filename="${adapter_mesh}"/></geometry>
+      </collision>
+    </link>
+    <!-- Recessed flange seat at CAD Y=1.7 mm. -->
+    <joint name="${side}_hand_adapter_joint" type="fixed">
       <parent link="${side}_tcp"/>
+      <child link="${side}_hand_adapter"/>
+      <origin xyz="0 0 -0.0017" rpy="0 0 ${adapter_yaw}"/>
+    </joint>
+    <xacro:Ruiyan_H2 name="${side}_hand" direction="${1 if side == 'left' else -1}" fixed_joints="${fixed_joints}"/>
+    <!-- Radial bolt axes at 21.2 mm on the adapter and 2.0 mm on the wrist. -->
+    <joint name="${side}_hand_base_joint" type="fixed">
+      <parent link="${side}_hand_adapter"/>
       <child link="${side}_hand_hand_base"/>
+      <origin xyz="0 0 ${0.0212 - 0.002}" rpy="0 0 ${hand_yaw - adapter_yaw}"/>
     </joint>
   </xacro:macro>
 </robot>

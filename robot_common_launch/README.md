@@ -36,7 +36,7 @@ ros2 launch … robot_profile:=/path/to/profile.yaml  [+ CLI args]
 | `platform` | 始终 | 底盘 / 双臂套件 / `variant` / `chassis_joints_movable` 等 → xacro |
 | `kinematics.mdh` | 始终 | 本机机械臂标定 → xacro；由机型决定是否使用 |
 | `defaults.end_effectors` | 仅 `use_profile_eef:=true`（默认） | 末端类型；可被 CLI 关掉以改用 `type` / `left_type` / `right_type` |
-| `defaults.ft` | 始终 | 力传感器；**不受** `use_profile_eef` 影响 |
+| `hardware.left_ft/right_ft` | 始终 | 力传感器；**不受** `use_profile_eef` 影响 |
 | `defaults.tcp_offset` | 始终 | 虚拟 tip 偏移；注入前做表达式求值 |
 | `hardware` | 仅 `hardware:=real` | 真机参数（串口、`arm_ctrl_mode`、`*_dyn_param` 等） |
 | `control.patch` | 始终 | 深合并进 ros2_control 配置 |
@@ -104,6 +104,7 @@ common 层只校验并传递表格，不限定行数，也不自动在单臂、�
 
 ```text
 common.yaml
+  → compliance.yaml         # opt-in：config/ros2_control/compliance.yaml（见下节）
   → <type>.yaml / ros2_controllers.yaml
   → {variant}.yaml          # opt-in：config/ros2_control/<variant>.yaml
   → {hardware}.yaml         # opt-in：config/ros2_control/<hardware>.yaml（如 isaac.yaml）
@@ -118,6 +119,37 @@ common.yaml
 - 任一 overlay / compose / patch 生效时会写出临时 merged YAML 供 `ros2_control_node` 使用
 
 与上文 profile 段里的 `hardware:`（真机串口、`arm_ctrl_mode` 等 → xacro）**不是同一层**：后者只在 `hardware:=real` 时注入 xacro；此处 `{hardware}.yaml` 改的是 **控制器 claim / 参数**。
+
+### `compliance.yaml`：柔顺控制参数单独成文件
+
+`config/ros2_control/compliance.yaml` 与 `common.yaml` 走同一套机制：只在文件存在时加载，
+接在 `common.yaml` 之后、主配置之前，所以优先级是 **`common` < `compliance` < 主配置**。
+
+**为什么单独拆一个文件**：柔顺（`fsm_command=5`）的参数有 70 多个，但绝大多数机型用不到，
+而 `common.yaml` 是所有机型共用的。梅进 `common.yaml` 会让每个机型的配置里都躺着几十行
+没人看的 `compliance_*`；单独成文件后，只有需要力控的机型放一份，其余机型无文件即无操作。
+
+两条加载路径都要打补丁，否则“合并后的配置”和“实际下发的配置”会不一致：
+
+| 路径 | 位置 | 作用 |
+|------|------|------|
+| 合成链 | `robot_utils.load_robot_config` | 写出临时 merged YAML 时吃到 compliance 段 |
+| 静态叠加 | `controller_manager_setup._build_ros2_control_node_parameters` | 不合成时作为额外 `node_parameters` 文件叠加 |
+
+两者都会在启动日志里打印实际加载的路径（`[INFO] Loaded compliance config: ...`），
+便于确认到底吃了哪一份。
+
+### 参数 YAML 写出：必须展开 anchor / alias
+
+`_deep_merge_dicts` 只复制引用，所以合并后的 dict 里常见同一个 list / dict 被多处指向。
+`yaml.safe_dump` 遇到这种结构会写成 `&id001` / `*id001` 锚点与别名，而 `rcl` **拒绝**
+这类文件（`Will not support aliasing`），且没有放宽的选项。
+
+因此临时 merged YAML 一律经 `dump_ros2_params_yaml()` 写出：其中的 `Ros2ParamSafeDumper`
+把 `ignore_aliases()` 置为 `True`，强制每个值完整展开。
+`write_temp_ros2_control_yaml`（merged 配置）与 `write_spawner_controller_param_file`
+（spawner 参数文件）都走这条路径；后者用延迟 import，避免把 `robot_utils` 的
+`xacro` / `ament_index` 依赖带进 `controller_utils`。
 
 ### `hardware` 取值与仿真时钟
 
@@ -174,7 +206,7 @@ ros2 launch ocs2_arm_controller full_body.launch.py \
 | `use_profile_eef` | 是否应用 `defaults.end_effectors`（默认 `true`） |
 | `type` | 对称末端，或臂拓扑 `left`/`right`/`dual`（拓扑不会展开成 `left_type`/`right_type`） |
 | `left_type` / `right_type` | 左右末端键 |
-| `ft` / `left_ft` / `right_ft` | 力传感器（覆盖 profile `defaults.ft`） |
+| `ft` / `left_ft` / `right_ft` | 力传感器（覆盖 profile `hardware.left_ft/right_ft`） |
 | `tcp_offset_xyz` / `tcp_offset_rpy` | 对称 TCP 偏移 |
 | `left_tcp_offset_*` / `right_tcp_offset_*` | 分侧 TCP 偏移 |
 | `chassis` / `arms` / `variant` / `chassis_joints_movable` | 平台 xacro，见下节；`variant` 同时可触发 `{variant}.yaml` 控制器 overlay |

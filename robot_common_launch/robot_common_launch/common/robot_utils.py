@@ -126,10 +126,32 @@ def _deep_merge_dicts(base, override):
     return merged
 
 
+class Ros2ParamSafeDumper(yaml.SafeDumper):
+    """PyYAML dumper that always writes values out in full.
+
+    PyYAML switches to anchors (``&id001``) / aliases (``*id001``) whenever the
+    same list/dict object is referenced from more than one place, which happens
+    naturally here because ``_deep_merge_dicts`` only copies references.
+
+    ``rcl`` refuses such files (``Will not support aliasing``), and it has no
+    option to accept them, so merged params files must never contain aliases.
+    """
+
+    def ignore_aliases(self, data):
+        return True
+
+
+def dump_ros2_params_yaml(data, stream=None, **kwargs):
+    """Dump ROS 2 parameter YAML with anchors/aliases expanded (``rcl``-safe)."""
+    kwargs.setdefault("default_flow_style", False)
+    kwargs.setdefault("sort_keys", False)
+    return yaml.dump(data, stream, Dumper=Ros2ParamSafeDumper, **kwargs)
+
+
 def write_temp_ros2_control_yaml(config_dict, *, quiet: bool = False):
     fd, path = tempfile.mkstemp(suffix=".yaml", prefix="ros2_control_merged_")
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
-        yaml.safe_dump(config_dict, handle, default_flow_style=False, sort_keys=False)
+        dump_ros2_params_yaml(config_dict, handle)
     if not quiet:
         print(f"[INFO] Wrote merged ros2_control config: {path}")
     return path
@@ -229,10 +251,30 @@ def load_robot_config(
             with open(common_config_path, "r") as file:
                 common_config = yaml.safe_load(file) or {}
 
+        # compliance.yaml 与 common.yaml 同机制：合成链内加载（merged 路径由此吃到），
+        # 静态路径仍由 controller_manager_setup 的文件叠加加载；优先级 common < compliance < 主配置。
+        compliance_config_path = os.path.join(config_dir, "compliance.yaml")
+        compliance_config = {}
+        if config_type == "ros2_control" and os.path.exists(compliance_config_path):
+            with open(compliance_config_path, "r") as file:
+                compliance_config = yaml.safe_load(file) or {}
+
+        if common_config:
+            print(
+                f"[INFO] Loaded {config_type} config: {config_path} "
+                f"(+ {common_config_path})"
+            )
+        else:
+            print(f"[INFO] Loaded {config_type} config: {config_path}")
+
+        if compliance_config:
+            print(f"[INFO] Loaded compliance config: {compliance_config_path}")
+
         with open(config_path, "r") as file:
             config = yaml.safe_load(file) or {}
 
         config = _deep_merge_dicts(common_config, config)
+        config = _deep_merge_dicts(compliance_config, config)
 
         variant_overlay_applied = False
         if variant_key:

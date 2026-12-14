@@ -9,7 +9,7 @@ source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 ros2 launch basic_joint_controller hand.launch.py \
   hand:=ruiyan type:=h2 hardware:=real_can direction:=1 \
-  can_interface:=can0 use_rviz:=false
+  can_interface:=can0
 ```
 
 - 左手用 `direction:=1`，右手用 `direction:=-1`。

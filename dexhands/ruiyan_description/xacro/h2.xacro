@@ -319,15 +319,15 @@
         />
       </inertial>
       <visual>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 0.02742677739" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link32.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
       </visual>
       <collision>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 0.02742677739" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link32.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
       </collision>
     </link>
@@ -352,15 +352,15 @@
         />
       </inertial>
       <visual>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.05235733741" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link33.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
       </visual>
       <collision>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.05235733741" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link33.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
       </collision>
     </link>
@@ -386,13 +386,13 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link41.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link21.glb" />
         </geometry>
       </visual>
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link41.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link21.glb" />
         </geometry>
       </collision>
     </link>
@@ -420,13 +420,13 @@
       <visual>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link42.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
       </visual>
       <collision>
         <origin xyz="0 0 0" rpy="0 0 0" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link42.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
       </collision>
     </link>
@@ -451,15 +451,15 @@
         />
       </inertial>
       <visual>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.10471221879" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link43.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
       </visual>
       <collision>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.10471221879" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link43.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
       </collision>
     </link>
@@ -517,15 +517,15 @@
         />
       </inertial>
       <visual>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.0198916894" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link52.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
       </visual>
       <collision>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.0198916894" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link52.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link22.glb" />
         </geometry>
       </collision>
     </link>
@@ -550,15 +550,15 @@
         />
       </inertial>
       <visual>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.15703417802" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link53.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
       </visual>
       <collision>
-        <origin xyz="0 0 0" rpy="0 0 0" />
+        <origin xyz="0 0 0" rpy="0 0 -0.15703417802" />
         <geometry>
-          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link53.glb" />
+          <mesh filename="package://ruiyan_description/meshes/H2/Empty_Link23.glb" />
         </geometry>
       </collision>
     </link>

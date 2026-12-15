@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Ordered by CAN IDs 1–6. Each entry holds a model joint suffix and full stroke in degrees. -->
+  <xacro:property name="ry_h2_w0611_roles" value="${dict(
+      thumb_rotation=('thumb_joint1', 121.9), thumb_flexion=('thumb_joint2', 100.0),
+      index=('index_joint1', 90.0), middle=('middle_joint1', 90.0),
+      ring=('ring_joint1', 90.0), little=('pinky_joint1', 87.1))}"/>
+</robot>

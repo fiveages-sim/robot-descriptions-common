@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find robot_common_launch)/xacro/ros2_control/side_system.xacro"/>
+  <xacro:include filename="$(find ruiyan_description)/xacro/ros2_control/ry_h2_w0611.xacro"/>
+
+  <xacro:macro name="ruiyan_can_system"
+      params="name joint_prefix can_interface motor_roles:=default rw_rate:='' response_timeout_ms:=3 initial_max_vel:=0.9 initial_max_torqe:=0.5">
+    <xacro:property name="rate" value="${rw_rate if rw_rate != '' else 50}"/>
+    <xacro:side_ros2_control_system name="${name}" rw_rate="${rate}">
+      <contents>
+        <hardware>
+          <plugin>can_ros2_control/RyH2W0611CanHardware</plugin>
+          <param name="can_interface">${can_interface}</param>
+          <param name="poll_hz">${rate}</param>
+          <param name="response_timeout_ms">${response_timeout_ms}</param>
+          <param name="initial_max_vel">${initial_max_vel}</param>
+          <param name="initial_max_torqe">${initial_max_torqe}</param>
+        </hardware>
+        <xacro:ry_h2_w0611_interfaces name="${joint_prefix}"
+            motor_roles="${motor_roles}" position_command="true"/>
+      </contents>
+    </xacro:side_ros2_control_system>
+  </xacro:macro>
+
+  <xacro:macro name="ruiyan_can_side_system"
+      params="side can_interface motor_roles:=default rw_rate:='' response_timeout_ms:=3 initial_max_vel:=0.9 initial_max_torqe:=0.5">
+    <xacro:ruiyan_can_system name="ry_h2_w0611_${side}_can_system" joint_prefix="${side}_hand"
+        can_interface="${can_interface}" motor_roles="${motor_roles}" rw_rate="${rw_rate}"
+        response_timeout_ms="${response_timeout_ms}" initial_max_vel="${initial_max_vel}"
+        initial_max_torqe="${initial_max_torqe}"/>
+  </xacro:macro>
+
+</robot>

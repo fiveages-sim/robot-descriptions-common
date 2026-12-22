@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+	<!-- Reusable CAN FD hardware parameter blocks for waist/head body motors.
+	     Per-axis parameters (motor_ids, reduction_ratios, encoder_single_turns,
+	     position_loop_bandwidth, startup_recovery_margin) are supplied by each robot's robot.xacro. -->
+	<xacro:macro name="juxie_hardware_block" params="can_interface motor_ids">
+		<plugin>juxie_ros2_control/JxHardware</plugin>
+		<param name="can_interface">${can_interface}</param>
+		<param name="motor_ids">${motor_ids}</param>
+		<param name="control_period_ms">2</param>
+		<param name="max_position_step_nct">25</param>
+		<param name="max_position_accel_nct">5</param>
+	</xacro:macro>
+
+	<xacro:macro name="eyou_hardware_block" params="
+		can_interface
+		motor_ids
+		position_loop_bandwidth
+		reduction_ratios
+		encoder_single_turns
+		startup_recovery_margin
+		cpu_affinity:=-1
+		irq_cpu_affinity:=-1
+		ros_prefix:=''
+	">
+		<plugin>eyou_canfd_ros2_control/EyouHardware</plugin>
+		<param name="can_interface">${can_interface}</param>
+		<xacro:if value="${str(ros_prefix).strip() != ''}">
+			<param name="ros_prefix">${str(ros_prefix).strip()}</param>
+		</xacro:if>
+		<param name="cpu_affinity">${cpu_affinity}</param>
+		<param name="irq_cpu_affinity">${irq_cpu_affinity}</param>
+		<param name="realtime_priority">90</param>
+		<param name="motor_ids">${motor_ids}</param>
+		<param name="position_loop_bandwidth_1_per_s">${position_loop_bandwidth}</param>
+		<param name="reduction_ratios">${reduction_ratios}</param>
+		<param name="encoder_single_turns">${encoder_single_turns}</param>
+		<param name="encoder_single_turn">131072</param>
+		<param name="auto_configure_can">true</param>
+		<param name="control_period_ms">2</param>
+		<param name="hw_interpolation">true</param>
+		<param name="csp_max_step_counts">12000</param>
+		<param name="csp_max_accel_counts">500</param>
+		<param name="csp_max_decel_counts">50</param>
+		<param name="tpdo_timeout_ms">50</param>
+		<param name="soft_limit_margin_counts">30000</param>
+		<param name="startup_recovery_margin_counts">${startup_recovery_margin}</param>
+	</xacro:macro>
+
+</robot>

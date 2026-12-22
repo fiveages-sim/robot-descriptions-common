@@ -32,6 +32,7 @@
       <xacro:if value="${full_stroke_deg > 0}">
         <state_interface name="position"/>
         <state_interface name="velocity"/>
+        <state_interface name="effort"/>
       </xacro:if>
     </joint>
   </xacro:macro>
@@ -42,6 +43,7 @@
       <param name="polynomial_deg">${coefficients}</param>
       <state_interface name="position"/>
       <state_interface name="velocity"/>
+      <state_interface name="effort"/>
     </joint>
   </xacro:macro>
 

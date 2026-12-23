@@ -79,7 +79,7 @@ def is_rmw_zenoh():
 def is_zenoh_router_running():
     try:
         result = subprocess.run(
-            ['pgrep', '-f', 'rmw_zenohd'],
+            ['pgrep', '-x', 'rmw_zenohd'],
             capture_output=True,
             text=True
         )
@@ -87,7 +87,7 @@ def is_zenoh_router_running():
             return True
         
         result = subprocess.run(
-            ['pgrep', '-f', 'zenohd'],
+            ['pgrep', '-x', 'zenohd'],
             capture_output=True,
             text=True
         )
